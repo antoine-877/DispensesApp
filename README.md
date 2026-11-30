@@ -39,7 +39,7 @@ npx vp check --fix
 ```bash
 .\vendor\bin\pint.bat
 ```
-
+kokokk
 ---
 
 ## 3. Commandes Laravel (Terminal Laragon)
