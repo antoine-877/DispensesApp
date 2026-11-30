@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->unsignedInteger('session_count');
+            $table->foreignId('section_id');
             $table->timestamps();
         });
     }
