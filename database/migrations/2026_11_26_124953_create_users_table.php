@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->text('national_number')->nullable(); // chiffré par le cast du model            
+            $table->text('national_number')->nullable(); // chiffré par le cast du model
             $table->string('address')->nullable();
             $table->string('phone')->nullable();
             $table->rememberToken();
