@@ -3,22 +3,22 @@ name: tests
 on:
   push:
     branches:
-      - "**"
+      - main
   pull_request:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   ci:
     runs-on: ubuntu-latest
 
-    permissions:
-      contents: ${{ github.event_name == 'push' && github.ref_name != 'main' && 'write' || 'read' }}
-
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || github.ref }}
+          persist-credentials: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -28,32 +28,29 @@ jobs:
           coverage: none
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Setup Application
         run: composer setup
 
-      # Corriger automatiquement le PHP sur les branches
-      - name: Format PHP with Pint
-        if: github.event_name == 'push' && github.ref_name != 'main'
-        run: vendor/bin/pint
+      - name: Fix PHP code with Laravel Pint
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        run: composer lint
 
-      # Exécuter les vérifications existantes
+      - name: Fix frontend code with Vite+
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        run: npm run check:fix
+        continue-on-error: true
+
+      - name: Commit and push formatting changes
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "style: apply automatic code formatting"
+          add_options: "-u"
+          status_options: "--untracked-files=no"
+
       - name: Run CI Checks
         run: composer ci:check
-
-      # Enregistrer les corrections uniquement si les tests réussissent
-      - name: Commit and push formatting changes
-        if: github.event_name == 'push' && github.ref_name != 'main'
-        run: |
-          git add -u -- '*.php'
-
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-            git commit -m "style: auto-format PHP with Pint"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
