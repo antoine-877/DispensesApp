@@ -30,4 +30,10 @@ class Course extends Model
     {
         return $this->hasMany(DispenseRequest::class);
     }
+
+    public function sections()
+    {
+        return $this->belongsToMany(Section::class)
+            ->withTimestamps();
+    }
 }

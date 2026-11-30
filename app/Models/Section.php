@@ -14,8 +14,9 @@ class Section extends Model
         return $this->hasMany(User::class);
     }
 
-    public function courses(): HasMany
+    public function courses()
     {
-        return $this->hasMany(Course::class);
+        return $this->belongsToMany(Course::class)
+            ->withTimestamps();
     }
 }
