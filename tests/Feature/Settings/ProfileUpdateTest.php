@@ -178,7 +178,7 @@ test('a student with dispense requests cannot be deleted', function () {
     $request->save();
 
     // restrictOnDelete() : la base refuse de supprimer l'étudiant
-    expect(fn() => $user->delete())->toThrow(QueryException::class);
+    expect(fn () => $user->delete())->toThrow(QueryException::class);
 });
 
 test('correct password must be provided to delete account', function () {

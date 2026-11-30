@@ -30,14 +30,20 @@ class DispenseRequest extends Model
 {
     // Statuts
     public const STATUS_SUBMITTED = 'submitted';                 // envoyée ou renvoyée à la coordinatrice
+
     public const STATUS_INCOMPLETE = 'incomplete';               // documents manquants, l'étudiant modifie
+
     public const STATUS_AWAITING_OPINION = 'awaiting_opinion';   // envoyée aux profs du cours
+
     public const STATUS_AWAITING_DECISION = 'awaiting_decision'; // tous les avis rendus, la coordinatrice décide
+
     public const STATUS_ACCEPTED = 'accepted';
+
     public const STATUS_REFUSED = 'refused';
 
     // Types d'avis (utilisés par DispenseRequestOpinion)
     public const OPINION_FAVORABLE = 'favorable';
+
     public const OPINION_UNFAVORABLE = 'unfavorable';
 
     protected function casts(): array
