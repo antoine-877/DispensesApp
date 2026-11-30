@@ -28,24 +28,27 @@ use Illuminate\Support\Carbon;
 ])]
 class DispenseRequest extends Model
 {
-    // Statuts
-    public const STATUS_SUBMITTED = 'submitted';                 // envoyée ou renvoyée à la coordinatrice
+    // Statuts de la demande
+    public const STATUS_SUBMITTED = 'submitted';
 
-    public const STATUS_INCOMPLETE = 'incomplete';               // documents manquants, l'étudiant modifie
+    public const STATUS_INCOMPLETE = 'incomplete';
 
-    public const STATUS_AWAITING_OPINION = 'awaiting_opinion';   // envoyée aux profs du cours
+    public const STATUS_AWAITING_OPINION = 'awaiting_opinion';
 
-    public const STATUS_AWAITING_DECISION = 'awaiting_decision'; // tous les avis rendus, la coordinatrice décide
+    public const STATUS_AWAITING_DECISION = 'awaiting_decision';
 
     public const STATUS_ACCEPTED = 'accepted';
 
     public const STATUS_REFUSED = 'refused';
 
-    // Types d'avis (utilisés par DispenseRequestOpinion)
+    // Types d'avis des professeurs
     public const OPINION_FAVORABLE = 'favorable';
 
     public const OPINION_UNFAVORABLE = 'unfavorable';
 
+    /**
+     * Conversion des attributs.
+     */
     protected function casts(): array
     {
         return [
@@ -55,24 +58,33 @@ class DispenseRequest extends Model
         ];
     }
 
-    // Étudiant qui a introduit la demande
+    /**
+     * Étudiant qui a introduit la demande.
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(User::class, 'student_id');
     }
 
-    // Cours concerné par la demande
+    /**
+     * Cours concerné par la demande.
+     */
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
     }
 
-    // Avis demandés aux profs du cours (un par prof)
+    /**
+     * Avis demandés aux professeurs du cours.
+     */
     public function opinions(): HasMany
     {
         return $this->hasMany(DispenseRequestOpinion::class);
     }
 
+    /**
+     * Documents joints à la demande.
+     */
     public function documents(): HasMany
     {
         return $this->hasMany(Document::class);
