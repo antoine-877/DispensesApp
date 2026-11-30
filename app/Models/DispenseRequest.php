@@ -29,6 +29,9 @@ use Illuminate\Support\Carbon;
 class DispenseRequest extends Model
 {
     // Statuts
+
+    public const STATUS_DRAFT = 'draft';
+
     public const STATUS_SUBMITTED = 'submitted';                 // envoyée ou renvoyée à la coordinatrice
 
     public const STATUS_INCOMPLETE = 'incomplete';               // documents manquants, l'étudiant modifie
@@ -46,6 +49,8 @@ class DispenseRequest extends Model
 
     public const OPINION_UNFAVORABLE = 'unfavorable';
 
+    public const OPINION_CONDITIONAL = 'conditional';
+
     protected function casts(): array
     {
         return [
@@ -56,23 +61,26 @@ class DispenseRequest extends Model
     }
 
     // Étudiant qui a introduit la demande
+
+    /** @return BelongsTo<User, $this> */
     public function student(): BelongsTo
     {
         return $this->belongsTo(User::class, 'student_id');
     }
 
-    // Cours concerné par la demande
+    /** @return BelongsTo<Course, $this> */
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
     }
 
-    // Avis demandés aux profs du cours (un par prof)
+    /** @return HasMany<DispenseRequestOpinion, $this> */
     public function opinions(): HasMany
     {
         return $this->hasMany(DispenseRequestOpinion::class);
     }
 
+    /** @return HasMany<Document, $this> */
     public function documents(): HasMany
     {
         return $this->hasMany(Document::class);

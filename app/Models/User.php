@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $national_number
  * @property string|null $address
  * @property string|null $phone
- * @property Carbon|null $email_verified_at
+ * @property Carbon|CarbonImmutable|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -69,6 +70,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     // Accesseur calculé : pas de colonne en base
+    /** @return Attribute<string, never> */
     protected function name(): Attribute
     {
         return Attribute::get(
@@ -77,19 +79,23 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     // Relations
-
+    /** @return BelongsTo<Section, $this> */
     public function section(): BelongsTo
     {
         return $this->belongsTo(Section::class);
     }
 
     // Étudiant : ses demandes de dispense
+
+    /** @return HasMany<DispenseRequest, $this> */
     public function dispenseRequests(): HasMany
     {
         return $this->hasMany(DispenseRequest::class, 'student_id');
     }
 
     // Professeur : ses cours
+
+    /** @return BelongsToMany<Course, $this> */
     public function taughtCourses(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -101,6 +107,8 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     // Professeur : les avis qu'on lui demande
+
+    /** @return HasMany<DispenseRequestOpinion, $this> */
     public function dispenseRequestOpinions(): HasMany
     {
         return $this->hasMany(DispenseRequestOpinion::class, 'teacher_id');

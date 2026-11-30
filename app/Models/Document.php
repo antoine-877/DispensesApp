@@ -22,6 +22,7 @@ class Document extends Model
         return ['uploaded_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<DispenseRequest, $this> */
     public function dispenseRequest(): BelongsTo
     {
         return $this->belongsTo(DispenseRequest::class);
