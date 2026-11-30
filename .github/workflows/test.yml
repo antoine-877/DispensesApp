@@ -1,50 +1,59 @@
-name: Format PHP
+name: tests
 
 on:
   push:
-    branches-ignore:
-      - main
+    branches:
+      - "**"
+  pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  format:
+  ci:
     runs-on: ubuntu-latest
 
-    steps:
-      - name: Recuperer le code
-        uses: actions/checkout@v4
-        with:
-        ref: ${{ github.ref_name }}
+    permissions:
+      contents: ${{ github.event_name == 'push' && github.ref_name != 'main' && 'write' || 'read' }}
 
-      - name: Installer PHP
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
           tools: composer:v2
           coverage: none
 
-      - name: Installer Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Preparer le projet
+      - name: Setup Application
         run: composer setup
 
-      - name: Formater le PHP
+      # Corriger automatiquement le PHP sur les branches
+      - name: Format PHP with Pint
+        if: github.event_name == 'push' && github.ref_name != 'main'
         run: vendor/bin/pint
 
-      - name: Enregistrer les corrections
+      # Exécuter les vérifications existantes
+      - name: Run CI Checks
+        run: composer ci:check
+
+      # Enregistrer les corrections uniquement si les tests réussissent
+      - name: Commit and push formatting changes
+        if: github.event_name == 'push' && github.ref_name != 'main'
         run: |
           git add -u -- '*.php'
+
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "style: auto-format PHP with Pint"
-            git push origin HEAD:${{ github.ref_name }}
-          fi
 
-      - name: Executer les tests
-        run: composer ci:check
+            git commit -m "style: auto-format PHP with Pint"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
