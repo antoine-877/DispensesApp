@@ -11,19 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['section_id', 'name', 'session_count'])]
 class Course extends Model
 {
-    public function section(): BelongsTo
-    {
-        return $this->belongsTo(Section::class);
-    }
+
 
     public function teachers(): BelongsToMany
     {
-        return $this->belongsToMany(
-            User::class,
-            'course_teacher',
-            'course_id',
-            'teacher_id'
-        )->where('users.role', 'teacher');
+        return $this->belongsToMany(User::class);
     }
 
     public function dispenseRequests(): HasMany
