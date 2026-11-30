@@ -40,7 +40,7 @@ class UserFactory extends Factory
 
     public function withNationalNumber(): static
     {
-        return $this->state(fn(array $attributes) => [
+        return $this->state(fn (array $attributes) => [
             'national_number' => fake()->unique()->numerify('###########'),
         ]);
     }
@@ -50,7 +50,7 @@ class UserFactory extends Factory
      */
     public function teacher(): static
     {
-        return $this->state(fn(array $attributes) => [
+        return $this->state(fn (array $attributes) => [
             'role' => 'teacher',
             'address' => null,
             'phone' => null,
@@ -62,7 +62,7 @@ class UserFactory extends Factory
      */
     public function coordinator(): static
     {
-        return $this->state(fn(array $attributes) => [
+        return $this->state(fn (array $attributes) => [
             'role' => 'coordinator',
             'address' => null,
             'phone' => null,
@@ -74,7 +74,7 @@ class UserFactory extends Factory
      */
     public function unverified(): static
     {
-        return $this->state(fn(array $attributes) => [
+        return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
     }

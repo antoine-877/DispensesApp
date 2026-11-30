@@ -72,7 +72,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected function name(): Attribute
     {
         return Attribute::get(
-            fn() => trim("{$this->first_name} {$this->last_name}")
+            fn () => trim("{$this->first_name} {$this->last_name}")
         );
     }
 
