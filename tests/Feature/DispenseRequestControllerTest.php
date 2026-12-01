@@ -324,6 +324,104 @@ test('a coordinator can mark a dispense request as complete', function () {
         ->not->toBeNull();
 });
 
+test('a coordinator cannot mark a request as complete without an assigned teacher', function () {
+    $section = Section::create(['name' => 'Informatique']);
+
+    $student = User::factory()->create([
+        'role' => 'student',
+        'section_id' => $section->id,
+    ]);
+
+    $coordinator = User::factory()->create([
+        'role' => 'coordinator',
+        'email_verified_at' => now(),
+    ]);
+
+    $course = Course::create([
+        'name' => 'Bases de données',
+        'session_count' => 24,
+    ]);
+
+    $course->sections()->attach($section->id);
+
+    // Aucun professeur n'est associé à ce cours.
+    $dispenseRequest = new DispenseRequest;
+
+    $dispenseRequest->forceFill([
+        'student_id' => $student->id,
+        'course_id' => $course->id,
+        'basis' => 'Cours similaire réussi avec 15/20.',
+        'status' => DispenseRequest::STATUS_SUBMITTED,
+        'submitted_at' => now(),
+    ])->save();
+
+    $response = $this->actingAs($coordinator)
+        ->patch(route('dispense-requests.complete', $dispenseRequest));
+
+    $response->assertStatus(422);
+
+    // La demande doit rester soumise.
+    $this->assertDatabaseHas('dispense_requests', [
+        'id' => $dispenseRequest->id,
+        'status' => DispenseRequest::STATUS_SUBMITTED,
+        'completed_at' => null,
+    ]);
+
+    expect($dispenseRequest->opinions()->count())->toBe(0);
+});
+
+test('a coordinator can mark a request as complete without automatic document validation', function () {
+    $section = Section::create(['name' => 'Informatique']);
+
+    $student = User::factory()->create([
+        'role' => 'student',
+        'section_id' => $section->id,
+    ]);
+
+    $coordinator = User::factory()->create([
+        'role' => 'coordinator',
+        'email_verified_at' => now(),
+    ]);
+
+    $teacher = User::factory()->create([
+        'role' => 'teacher',
+    ]);
+
+    $course = Course::create([
+        'name' => 'Bases de données',
+        'session_count' => 24,
+    ]);
+
+    $course->sections()->attach($section->id);
+    $course->teachers()->attach($teacher->id);
+
+    $dispenseRequest = new DispenseRequest;
+
+    $dispenseRequest->forceFill([
+        'student_id' => $student->id,
+        'course_id' => $course->id,
+        'basis' => 'Cours similaire réussi avec 15/20.',
+        'status' => DispenseRequest::STATUS_SUBMITTED,
+        'submitted_at' => now(),
+    ])->save();
+
+    // Aucun document n'est déposé.
+    // La coordinatrice confirme néanmoins manuellement la complétude.
+    $response = $this->actingAs($coordinator)
+        ->patch(route('dispense-requests.complete', $dispenseRequest));
+
+    $response->assertRedirect(
+        route('dispense-requests.show', $dispenseRequest)
+    );
+
+    $this->assertDatabaseHas('dispense_requests', [
+        'id' => $dispenseRequest->id,
+        'status' => DispenseRequest::STATUS_AWAITING_OPINION,
+    ]);
+
+    expect($dispenseRequest->opinions()->count())->toBe(1);
+});
+
 test('completing a dispense request creates an opinion for each teacher', function () {
     $section = Section::create([
         'name' => 'Informatique',
@@ -462,10 +560,8 @@ test('a coordinator can accept a dispense request after all opinions are given',
         ->not->toBeNull();
 });
 
-test('a coordinator cannot decide before all opinions are given', function () {
-    $section = Section::create([
-        'name' => 'Informatique',
-    ]);
+test('a coordinator cannot decide when no opinions exist', function () {
+    $section = Section::create(['name' => 'Informatique']);
 
     $student = User::factory()->create([
         'role' => 'student',
@@ -477,17 +573,12 @@ test('a coordinator cannot decide before all opinions are given', function () {
         'email_verified_at' => now(),
     ]);
 
-    $teacher = User::factory()->create([
-        'role' => 'teacher',
-    ]);
-
     $course = Course::create([
         'name' => 'Bases de données',
         'session_count' => 24,
     ]);
 
     $course->sections()->attach($section->id);
-    $course->teachers()->attach($teacher->id);
 
     $dispenseRequest = new DispenseRequest;
 
@@ -495,17 +586,12 @@ test('a coordinator cannot decide before all opinions are given', function () {
         'student_id' => $student->id,
         'course_id' => $course->id,
         'basis' => 'Cours similaire réussi avec 15/20.',
-        'status' => DispenseRequest::STATUS_AWAITING_OPINION,
+        'status' => DispenseRequest::STATUS_AWAITING_DECISION,
         'submitted_at' => now(),
         'completed_at' => now(),
     ])->save();
 
-    $opinion = new DispenseRequestOpinion;
-
-    $opinion->teacher_id = $teacher->id;
-
-    $dispenseRequest->opinions()->save($opinion);
-
+    // La coordinatrice ne peut pas décider sans aucun avis.
     $response = $this->actingAs($coordinator)
         ->patch(route('dispense-requests.decide', $dispenseRequest), [
             'status' => DispenseRequest::STATUS_ACCEPTED,
@@ -514,12 +600,15 @@ test('a coordinator cannot decide before all opinions are given', function () {
 
     $response->assertForbidden();
 
+    // Vérifier que la demande n'a pas été modifiée.
     $this->assertDatabaseHas('dispense_requests', [
         'id' => $dispenseRequest->id,
-        'status' => DispenseRequest::STATUS_AWAITING_OPINION,
+        'status' => DispenseRequest::STATUS_AWAITING_DECISION,
         'decision_reason' => null,
         'decided_at' => null,
     ]);
+
+    expect($dispenseRequest->opinions()->count())->toBe(0);
 });
 
 test('a coordinator cannot decide when an opinion is still pending', function () {

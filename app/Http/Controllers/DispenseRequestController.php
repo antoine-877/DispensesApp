@@ -310,42 +310,71 @@ class DispenseRequestController extends Controller
         return redirect()->route('dispense-requests.show', $dispenseRequest);
     }
 
+    /**
+     * Confirme la complétude du dossier et le transmet aux professeurs concernés.
+     *
+     * La coordinatrice vérifie manuellement les documents et décide si le dossier
+     * est complet. Une fois confirmé, chaque professeur concerné doit rendre
+     * son avis avant le retour de la demande à la coordinatrice pour décision.
+     */
     public function markComplete(DispenseRequest $dispenseRequest): RedirectResponse
     {
+        // Seule la coordinatrice peut confirmer la complétude d'une demande.
         $user = auth()->user();
 
         abort_unless($user instanceof User && $user->isCoordinator(), 403);
 
         DB::transaction(function () use ($dispenseRequest) {
-            $updated = DispenseRequest::whereKey($dispenseRequest->id)
-                ->where('status', DispenseRequest::STATUS_SUBMITTED)
-                ->update([
-                    'status' => DispenseRequest::STATUS_AWAITING_OPINION,
-                    'completed_at' => now(),
-                    'incomplete_reason' => null,
-                ]);
 
-            abort_unless($updated === 1, 403);
+            // Verrouiller la demande pour éviter deux transmissions simultanées.
+            $request = DispenseRequest::whereKey($dispenseRequest->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-            $dispenseRequest->refresh();
+            // Seule une demande soumise peut être déclarée complète.
+            abort_unless(
+                $request->status === DispenseRequest::STATUS_SUBMITTED,
+                403
+            );
 
-            $teacherIds = $dispenseRequest->course()
+            // Récupérer les professeurs qui enseignent le cours concerné.
+            $teacherIds = $request->course()
                 ->firstOrFail()
                 ->teachers()
                 ->where('users.role', 'teacher')
                 ->pluck('users.id');
 
-            abort_if($teacherIds->isEmpty(), 422, 'Aucun professeur associé au cours.');
+            // Empêcher la transmission si aucun professeur n'est associé au cours.
+            abort_if(
+                $teacherIds->isEmpty(),
+                422,
+                'Aucun professeur associé au cours.'
+            );
 
+            // La coordinatrice ayant confirmé la complétude,
+            // la demande passe en attente des avis des professeurs.
+            $request->forceFill([
+                'status' => DispenseRequest::STATUS_AWAITING_OPINION,
+                'completed_at' => now(),
+                'incomplete_reason' => null,
+            ])->save();
+
+            // Créer un avis en attente pour chaque professeur concerné.
             foreach ($teacherIds as $teacherId) {
                 $opinion = new DispenseRequestOpinion;
 
+                // Associer l'avis au professeur concerné.
                 $opinion->teacher_id = $teacherId;
 
-                $dispenseRequest->opinions()->save($opinion);
+                // La relation renseigne automatiquement dispense_request_id.
+                $request->opinions()->save($opinion);
             }
+
+            // Le statut et tous les avis sont enregistrés dans la même transaction.
+            // En cas d'erreur, toutes les opérations sont annulées.
         });
 
+        // Rediriger vers la demande après sa transmission.
         return redirect()->route('dispense-requests.show', $dispenseRequest);
     }
 
