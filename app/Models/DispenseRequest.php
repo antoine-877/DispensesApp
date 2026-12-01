@@ -28,8 +28,11 @@ use Illuminate\Support\Carbon;
 ])]
 class DispenseRequest extends Model
 {
-    // Statuts de la demande
-    public const STATUS_SUBMITTED = 'submitted';
+    // Statuts
+
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_SUBMITTED = 'submitted';                 // envoyée ou renvoyée à la coordinatrice
 
     public const STATUS_INCOMPLETE = 'incomplete';
 
@@ -46,6 +49,8 @@ class DispenseRequest extends Model
 
     public const OPINION_UNFAVORABLE = 'unfavorable';
 
+    public const OPINION_CONDITIONAL = 'conditional';
+
     /**
      * Conversion des attributs.
      */
@@ -60,7 +65,8 @@ class DispenseRequest extends Model
 
     /**
      * Étudiant qui a introduit la demande.
-     */
+     * @return BelongsTo<User, $this> 
+    */
     public function student(): BelongsTo
     {
         return $this->belongsTo(User::class, 'student_id');
@@ -68,7 +74,8 @@ class DispenseRequest extends Model
 
     /**
      * Cours concerné par la demande.
-     */
+     * @return BelongsTo<Course, $this> 
+    */
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
@@ -76,7 +83,8 @@ class DispenseRequest extends Model
 
     /**
      * Avis demandés aux professeurs du cours.
-     */
+     * @return HasMany<DispenseRequestOpinion, $this> 
+    */
     public function opinions(): HasMany
     {
         return $this->hasMany(DispenseRequestOpinion::class);
@@ -84,7 +92,8 @@ class DispenseRequest extends Model
 
     /**
      * Documents joints à la demande.
-     */
+     * @return HasMany<Document, $this> 
+    */
     public function documents(): HasMany
     {
         return $this->hasMany(Document::class);

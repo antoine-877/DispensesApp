@@ -30,6 +30,7 @@ class DispenseScenarioSeeder extends Seeder
         ]);
 
         $course->sections()->syncWithoutDetaching([$section->id]);
+
         $course->teachers()->syncWithoutDetaching([$olivier->id, $nadia->id]);
 
         // Camille : dispense acceptée, les deux profs ont rendu un avis favorable
