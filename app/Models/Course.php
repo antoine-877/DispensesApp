@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'session_count'])]
 class Course extends Model
 {
+    /** @return BelongsToMany<User, $this> */
     public function teachers(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -20,20 +21,16 @@ class Course extends Model
         );
     }
 
+    /** @return HasMany<DispenseRequest, $this> */
     public function dispenseRequests(): HasMany
     {
         return $this->hasMany(DispenseRequest::class);
     }
 
+    /** @return BelongsToMany<Section, $this> */
     public function sections(): BelongsToMany
     {
-        return $this->belongsToMany(
-            Section::class,
-            'course_sections',
-            'course_id',
-            'section_id'
-        )->withTimestamps();
+        return $this->belongsToMany(Section::class, 'course_sections')
+            ->withTimestamps();
     }
 }
-
-
