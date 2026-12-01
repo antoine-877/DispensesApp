@@ -1,11 +1,11 @@
 
 <?php
 
-use App\Models\Section;
-use App\Models\User;
 use App\Models\Course;
 use App\Models\DispenseRequest;
 use App\Models\DispenseRequestOpinion;
+use App\Models\Section;
+use App\Models\User;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,7 +19,6 @@ use App\Models\DispenseRequestOpinion;
 | notifications, or user actions.
 |
 */
-
 
 /*
 |--------------------------------------------------------------------------
@@ -84,7 +83,6 @@ it('creates the actors required for the dispense scenarios', function () {
         ->and($nadia->isTeacher())->toBeTrue();
 });
 
-
 it('distinguishes students, teachers, and coordinators based on their roles', function () {
 
     $student = User::factory()->create([
@@ -102,7 +100,6 @@ it('distinguishes students, teachers, and coordinators based on their roles', fu
         ->and($coordinator->isCoordinator())->toBeTrue()
         ->and($coordinator->isTeacher())->toBeFalse();
 });
-
 
 /*
 |--------------------------------------------------------------------------
@@ -158,7 +155,6 @@ it('associates multiple teachers with a course through the pivot table', functio
         ->and($nadia->taughtCourses->contains($course))->toBeTrue();
 });
 
-
 /*
 |--------------------------------------------------------------------------
 | 3. REQUEST CREATION AND DOCUMENT MANAGEMENT
@@ -174,7 +170,7 @@ it('associates documents with a request and identifies missing documents', funct
         'session_count' => 24,
     ]);
 
-    $request = new DispenseRequest();
+    $request = new DispenseRequest;
 
     $request->forceFill([
         'student_id' => $student->id,
@@ -212,7 +208,6 @@ it('associates documents with a request and identifies missing documents', funct
     ]);
 });
 
-
 it('identifies complete and incomplete application files', function () {
 
     $requiredDocuments = [
@@ -247,7 +242,6 @@ it('identifies complete and incomplete application files', function () {
         'course_description',
     ]);
 });
-
 
 /*
 |--------------------------------------------------------------------------
@@ -288,7 +282,7 @@ it('allows a dispense request to receive independent opinions from multiple teac
     ]);
 
     // Create the request.
-    $request = new DispenseRequest();
+    $request = new DispenseRequest;
 
     $request->forceFill([
         'student_id' => $lea->id,
@@ -299,7 +293,7 @@ it('allows a dispense request to receive independent opinions from multiple teac
     ])->save();
 
     // Create Olivier's pending opinion.
-    $olivierOpinion = new DispenseRequestOpinion();
+    $olivierOpinion = new DispenseRequestOpinion;
 
     $olivierOpinion->forceFill([
         'dispense_request_id' => $request->id,
@@ -307,7 +301,7 @@ it('allows a dispense request to receive independent opinions from multiple teac
     ])->save();
 
     // Create Nadia's pending opinion.
-    $nadiaOpinion = new DispenseRequestOpinion();
+    $nadiaOpinion = new DispenseRequestOpinion;
 
     $nadiaOpinion->forceFill([
         'dispense_request_id' => $request->id,
@@ -321,7 +315,6 @@ it('allows a dispense request to receive independent opinions from multiple teac
         ->and($olivierOpinion->isPending())->toBeTrue()
         ->and($nadiaOpinion->isPending())->toBeTrue();
 });
-
 
 it('distinguishes submitted opinions from pending opinions', function () {
 
@@ -344,7 +337,7 @@ it('distinguishes submitted opinions from pending opinions', function () {
 
     $course->sections()->attach($section->id);
 
-    $request = new DispenseRequest();
+    $request = new DispenseRequest;
 
     $request->forceFill([
         'student_id' => $lea->id,
@@ -355,7 +348,7 @@ it('distinguishes submitted opinions from pending opinions', function () {
     ])->save();
 
     // Unfavorable opinion already submitted by Olivier.
-    $olivierOpinion = new DispenseRequestOpinion();
+    $olivierOpinion = new DispenseRequestOpinion;
 
     $olivierOpinion->forceFill([
         'dispense_request_id' => $request->id,
@@ -366,7 +359,7 @@ it('distinguishes submitted opinions from pending opinions', function () {
     ])->save();
 
     // Nadia's opinion is still pending.
-    $nadiaOpinion = new DispenseRequestOpinion();
+    $nadiaOpinion = new DispenseRequestOpinion;
 
     $nadiaOpinion->forceFill([
         'dispense_request_id' => $request->id,
@@ -376,7 +369,6 @@ it('distinguishes submitted opinions from pending opinions', function () {
     expect($olivierOpinion->isPending())->toBeFalse()
         ->and($nadiaOpinion->isPending())->toBeTrue();
 });
-
 
 it('identifies when all teacher opinions have been submitted', function () {
 
@@ -399,7 +391,7 @@ it('identifies when all teacher opinions have been submitted', function () {
 
     $course->sections()->attach($section->id);
 
-    $request = new DispenseRequest();
+    $request = new DispenseRequest;
 
     $request->forceFill([
         'student_id' => $lea->id,
@@ -412,7 +404,7 @@ it('identifies when all teacher opinions have been submitted', function () {
     // Create both expected opinions.
     foreach ([$olivier, $nadia] as $teacher) {
 
-        $opinion = new DispenseRequestOpinion();
+        $opinion = new DispenseRequestOpinion;
 
         $opinion->forceFill([
             'dispense_request_id' => $request->id,
@@ -456,7 +448,6 @@ it('identifies when all teacher opinions have been submitted', function () {
     )->toBe(0);
 });
 
-
 /*
 |--------------------------------------------------------------------------
 | 5. DISPENSE REQUEST STATUSES
@@ -472,7 +463,6 @@ it('defines all required statuses for a dispense request', function () {
         ->and(DispenseRequest::STATUS_ACCEPTED)->toBe('accepted')
         ->and(DispenseRequest::STATUS_REFUSED)->toBe('refused');
 });
-
 
 /*
 |--------------------------------------------------------------------------
@@ -501,7 +491,7 @@ it('records a favorable final decision and its reason', function () {
 
     // Create the request.
     // forceFill allows protected fields to be assigned despite Fillable restrictions.
-    $request = new DispenseRequest();
+    $request = new DispenseRequest;
 
     $request->forceFill([
         'student_id' => $student->id,
@@ -530,7 +520,6 @@ it('records a favorable final decision and its reason', function () {
         ->and($request->decided_at)->not->toBeNull();
 });
 
-
 it('records a dispense refusal and its reason', function () {
 
     $section = Section::create([
@@ -547,7 +536,7 @@ it('records a dispense refusal and its reason', function () {
         'session_count' => 24,
     ]);
 
-    $request = new DispenseRequest();
+    $request = new DispenseRequest;
 
     $request->forceFill([
         'student_id' => $student->id,

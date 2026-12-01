@@ -60,7 +60,7 @@ it('allows Thomas to complete the workflow for an incomplete dispense request', 
     $course->teachers()->attach($olivier->id);
 
     // 4. Thomas submits a request.
-    $request = new DispenseRequest();
+    $request = new DispenseRequest;
 
     $request->forceFill([
         'student_id' => $thomas->id,
@@ -136,7 +136,7 @@ it('allows Thomas to complete the workflow for an incomplete dispense request', 
     ])->save();
 
     // Create Olivier's pending opinion.
-    $olivierOpinion = new DispenseRequestOpinion();
+    $olivierOpinion = new DispenseRequestOpinion;
 
     $olivierOpinion->forceFill([
         'dispense_request_id' => $request->id,

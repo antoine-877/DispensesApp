@@ -70,7 +70,7 @@ it('allows Lea to complete the workflow with two teacher opinions', function () 
     ]);
 
     // 4. Lea submits her request.
-    $request = new DispenseRequest();
+    $request = new DispenseRequest;
 
     $request->forceFill([
         'student_id' => $lea->id,
@@ -116,14 +116,14 @@ it('allows Lea to complete the workflow with two teacher opinions', function () 
     ])->save();
 
     // 7. Create both pending opinions.
-    $olivierOpinion = new DispenseRequestOpinion();
+    $olivierOpinion = new DispenseRequestOpinion;
 
     $olivierOpinion->forceFill([
         'dispense_request_id' => $request->id,
         'teacher_id' => $olivier->id,
     ])->save();
 
-    $nadiaOpinion = new DispenseRequestOpinion();
+    $nadiaOpinion = new DispenseRequestOpinion;
 
     $nadiaOpinion->forceFill([
         'dispense_request_id' => $request->id,

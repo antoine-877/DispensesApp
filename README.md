@@ -48,13 +48,13 @@ npx vp check --fix
 
 ### 3.1. Génération des fichiers
 
-| Élément | Commande |
-|---|---|
-| Controller | `php artisan make:controller NomController` |
-| Model | `php artisan make:model NomModel` |
-| Factory | `php artisan make:factory NomFactory` |
-| Migration | `php artisan make:migration create_nom_table` |
-| Request | `php artisan make:request NomRequest` |
+| Élément    | Commande                                      |
+| ---------- | --------------------------------------------- |
+| Controller | `php artisan make:controller NomController`   |
+| Model      | `php artisan make:model NomModel`             |
+| Factory    | `php artisan make:factory NomFactory`         |
+| Migration  | `php artisan make:migration create_nom_table` |
+| Request    | `php artisan make:request NomRequest`         |
 
 ### 3.2. Générer plusieurs éléments simultanément
 
@@ -191,6 +191,7 @@ php artisan test --coverage
 > **Remarque :** la génération du rapport de couverture nécessite une extension compatible, comme Xdebug ou PCOV, correctement configurée.
 
 ---
+
 # Charte graphique — IFOSUP Wavre
 
 ## 1. Palette de couleurs
@@ -199,35 +200,35 @@ php artisan test --coverage
 
 Le navy porte les titres et les aplats ; le turquoise ne sert qu'en touche.
 
-| Aperçu | Couleur | Utilisation | Code HEX |
-|---|---|---|---|
-| <span style="display:inline-block;width:42px;height:24px;background-color:#1e2d55;border-radius:4px;"></span> | **Navy** | Titres, texte courant, aplats de fond. Couleur par défaut. | `#1e2d55` |
-| <span style="display:inline-block;width:42px;height:24px;background-color:#62bfc1;border-radius:4px;"></span> | **Turquoise** | Aplats, filets, puces et surlignages. Jamais en texte sur fond blanc. | `#62bfc1` |
-| <span style="display:inline-block;width:42px;height:24px;background-color:#0d7377;border-radius:4px;"></span> | **Turquoise foncé** | Liens et texte d'accent sur fond clair. | `#0d7377` |
+| Aperçu                                                                                                        | Couleur             | Utilisation                                                           | Code HEX  |
+| ------------------------------------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------- | --------- |
+| <span style="display:inline-block;width:42px;height:24px;background-color:#1e2d55;border-radius:4px;"></span> | **Navy**            | Titres, texte courant, aplats de fond. Couleur par défaut.            | `#1e2d55` |
+| <span style="display:inline-block;width:42px;height:24px;background-color:#62bfc1;border-radius:4px;"></span> | **Turquoise**       | Aplats, filets, puces et surlignages. Jamais en texte sur fond blanc. | `#62bfc1` |
+| <span style="display:inline-block;width:42px;height:24px;background-color:#0d7377;border-radius:4px;"></span> | **Turquoise foncé** | Liens et texte d'accent sur fond clair.                               | `#0d7377` |
 
 ### 1.2. Couleurs d'accent
 
 Une seule couleur d'accent par document, en petites surfaces : encadrés, icônes et séparateurs.
 
-| Aperçu | Couleur | Utilisation | Code HEX |
-|---|---|---|---|
-| <span style="display:inline-block;width:42px;height:24px;background-color:#f2ae35;border-radius:4px;"></span> | **Jaune** | Filière supérieure, mises en avant chaleureuses. En aplat uniquement. | `#f2ae35` |
-| <span style="display:inline-block;width:42px;height:24px;background-color:#e52e45;border-radius:4px;"></span> | **Rouge** | Alertes et échéances, en aplat. | `#e52e45` |
-| <span style="display:inline-block;width:42px;height:24px;background-color:#d3243a;border-radius:4px;"></span> | **Rouge foncé** | Messages importants en texte sur fond clair. | `#d3243a` |
-| <span style="display:inline-block;width:42px;height:24px;background-color:#5b61a8;border-radius:4px;"></span> | **Violet** | Distinguer des séries dans un graphique. | `#5b61a8` |
-| <span style="display:inline-block;width:42px;height:24px;background-color:#ffbdc5;border-radius:4px;"></span> | **Rose** | Fond doux pour un encadré ou une citation. Jamais en texte. | `#ffbdc5` |
+| Aperçu                                                                                                        | Couleur         | Utilisation                                                           | Code HEX  |
+| ------------------------------------------------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------- | --------- |
+| <span style="display:inline-block;width:42px;height:24px;background-color:#f2ae35;border-radius:4px;"></span> | **Jaune**       | Filière supérieure, mises en avant chaleureuses. En aplat uniquement. | `#f2ae35` |
+| <span style="display:inline-block;width:42px;height:24px;background-color:#e52e45;border-radius:4px;"></span> | **Rouge**       | Alertes et échéances, en aplat.                                       | `#e52e45` |
+| <span style="display:inline-block;width:42px;height:24px;background-color:#d3243a;border-radius:4px;"></span> | **Rouge foncé** | Messages importants en texte sur fond clair.                          | `#d3243a` |
+| <span style="display:inline-block;width:42px;height:24px;background-color:#5b61a8;border-radius:4px;"></span> | **Violet**      | Distinguer des séries dans un graphique.                              | `#5b61a8` |
+| <span style="display:inline-block;width:42px;height:24px;background-color:#ffbdc5;border-radius:4px;"></span> | **Rose**        | Fond doux pour un encadré ou une citation. Jamais en texte.           | `#ffbdc5` |
 
 ### 1.3. Couleurs neutres
 
 Le gris du corps de texte et les fonds de tableaux ou d'encadrés.
 
-| Aperçu | Couleur | Utilisation | Code HEX |
-|---|---|---|---|
-| <span style="display:inline-block;width:42px;height:24px;background-color:#ffffff;border:1px solid #ddd;border-radius:4px;"></span> | **Blanc** | Fond par défaut et texte sur fond navy. | `#ffffff` |
+| Aperçu                                                                                                                              | Couleur             | Utilisation                                      | Code HEX  |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------ | --------- |
+| <span style="display:inline-block;width:42px;height:24px;background-color:#ffffff;border:1px solid #ddd;border-radius:4px;"></span> | **Blanc**           | Fond par défaut et texte sur fond navy.          | `#ffffff` |
 | <span style="display:inline-block;width:42px;height:24px;background-color:#f8f8f8;border:1px solid #ddd;border-radius:4px;"></span> | **Gris très clair** | Fond d'encadré et lignes alternées des tableaux. | `#f8f8f8` |
-| <span style="display:inline-block;width:42px;height:24px;background-color:#e6e6e6;border-radius:4px;"></span> | **Gris clair** | Filets de séparation et bordures de tableau. | `#e6e6e6` |
-| <span style="display:inline-block;width:42px;height:24px;background-color:#666666;border-radius:4px;"></span> | **Gris moyen** | Légendes, notes de bas de page et sources. | `#666666` |
-| <span style="display:inline-block;width:42px;height:24px;background-color:#444444;border-radius:4px;"></span> | **Gris foncé** | Texte secondaire. | `#444444` |
+| <span style="display:inline-block;width:42px;height:24px;background-color:#e6e6e6;border-radius:4px;"></span>                       | **Gris clair**      | Filets de séparation et bordures de tableau.     | `#e6e6e6` |
+| <span style="display:inline-block;width:42px;height:24px;background-color:#666666;border-radius:4px;"></span>                       | **Gris moyen**      | Légendes, notes de bas de page et sources.       | `#666666` |
+| <span style="display:inline-block;width:42px;height:24px;background-color:#444444;border-radius:4px;"></span>                       | **Gris foncé**      | Texte secondaire.                                | `#444444` |
 
 ---
 
@@ -243,6 +244,7 @@ Deux familles libres et gratuites, à installer une fois pour toutes sur votre p
 **Famille :** Poppins
 
 **Graisses utilisées :**
+
 - Regular : 400
 - Bold : 700
 
@@ -250,7 +252,7 @@ Deux familles libres et gratuites, à installer une fois pour toutes sur votre p
 
 # Institut de Formation Supérieure
 
-*Institut de Formation Supérieure*
+_Institut de Formation Supérieure_
 
 **Utilisation :** titres, sous-titres et intertitres.
 
@@ -266,6 +268,7 @@ Deux familles libres et gratuites, à installer une fois pour toutes sur votre p
 **Famille :** Roboto
 
 **Graisses utilisées :**
+
 - Light : 300
 - Regular : 400
 - Bold : 700
@@ -308,6 +311,7 @@ Apprendre tout au long de son existence est à la fois une nécessité et une so
 - Utiliser le turquoise foncé pour les liens et les textes d'accent sur fond clair.
 - Privilégier les fonds blancs et gris très clairs pour préserver la lisibilité.
 - Utiliser Poppins pour les titres et Roboto pour les textes courants.
+
 ---
 
 ## Important Developpement
@@ -319,4 +323,3 @@ L'objectif est de centraliser les règles d'autorisation dans les Policies Larav
 ---
 
 ## Next Maj Need
-

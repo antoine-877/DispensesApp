@@ -67,7 +67,7 @@ it('allows Camille to complete the workflow for a complete dispense request', fu
     $course->teachers()->attach($olivier->id);
 
     // 4. Camille submits her request.
-    $request = new DispenseRequest();
+    $request = new DispenseRequest;
 
     $request->forceFill([
         'student_id' => $camille->id,
@@ -113,7 +113,7 @@ it('allows Camille to complete the workflow for a complete dispense request', fu
     ])->save();
 
     // 7. Create an opinion for Olivier only.
-    $olivierOpinion = new DispenseRequestOpinion();
+    $olivierOpinion = new DispenseRequestOpinion;
 
     $olivierOpinion->forceFill([
         'dispense_request_id' => $request->id,
