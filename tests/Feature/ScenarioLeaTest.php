@@ -9,29 +9,29 @@ use App\Models\User;
 
 /*
 |--------------------------------------------------------------------------
-| SCÉNARIO LÉA — DEUX PROFESSEURS
+| LEA SCENARIO — TWO TEACHERS
 |--------------------------------------------------------------------------
 |
-| Vérifie le parcours d'une demande nécessitant deux avis :
-| - Dépôt par Léa.
-| - Vérification des documents par Sophie.
-| - Transmission à Olivier et Nadia.
-| - Avis indépendants des deux professeurs.
-| - Décision finale de Sophie après les deux avis.
+| Verifies the workflow of an application requiring two opinions:
+| - Submission by Lea.
+| - Document verification by Sophie.
+| - Forwarding to Olivier and Nadia.
+| - Independent opinions from both teachers.
+| - Final decision by Sophie after both opinions have been submitted.
 |
-| La règle qui interdit réellement une décision prématurée
-| reste à implémenter et à tester dans la logique métier.
+| The rule preventing a premature decision
+| still needs to be implemented and tested in the business logic.
 |
 */
 
-it('permet de suivre le parcours de Léa avec deux avis de professeurs', function () {
+it('allows Lea to complete the workflow with two teacher opinions', function () {
 
-    // 1. Création de la section.
+    // 1. Create the section.
     $section = Section::create([
         'name' => 'Informatique',
     ]);
 
-    // 2. Création des acteurs.
+    // 2. Create the actors.
     $lea = User::factory()->create([
         'first_name' => 'Léa',
         'last_name' => 'Gilson',
@@ -55,7 +55,7 @@ it('permet de suivre le parcours de Léa avec deux avis de professeurs', functio
         'last_name' => 'Renard',
     ]);
 
-    // 3. Création du cours.
+    // 3. Create the course.
     $course = Course::create([
         'name' => 'Initiation aux bases de données',
         'session_count' => 24,
@@ -63,13 +63,13 @@ it('permet de suivre le parcours de Léa avec deux avis de professeurs', functio
 
     $course->sections()->attach($section->id);
 
-    // Le cours est enseigné par les deux professeurs.
+    // Both teachers teach this course.
     $course->teachers()->attach([
         $olivier->id,
         $nadia->id,
     ]);
 
-    // 4. Léa dépose sa demande.
+    // 4. Lea submits her request.
     $request = new DispenseRequest();
 
     $request->forceFill([
@@ -80,7 +80,7 @@ it('permet de suivre le parcours de Léa avec deux avis de professeurs', functio
         'submitted_at' => now(),
     ])->save();
 
-    // 5. Léa fournit les documents requis.
+    // 5. Lea provides the required documents.
     $request->documents()->createMany([
         [
             'type' => 'transcript',
@@ -92,7 +92,7 @@ it('permet de suivre le parcours de Léa avec deux avis de professeurs', functio
         ],
     ]);
 
-    // 6. Sophie vérifie la complétude.
+    // 6. Sophie verifies that the application is complete.
     $requiredDocuments = [
         'transcript',
         'course_description',
@@ -109,13 +109,13 @@ it('permet de suivre le parcours de Léa avec deux avis de professeurs', functio
 
     expect($missingDocuments)->toBe([]);
 
-    // Simulation de la transmission aux deux professeurs.
+    // Simulate forwarding the request to both teachers.
     $request->forceFill([
         'status' => DispenseRequest::STATUS_AWAITING_OPINION,
         'completed_at' => now(),
     ])->save();
 
-    // 7. Création des deux avis en attente.
+    // 7. Create both pending opinions.
     $olivierOpinion = new DispenseRequestOpinion();
 
     $olivierOpinion->forceFill([
@@ -134,7 +134,7 @@ it('permet de suivre le parcours de Léa avec deux avis de professeurs', functio
         ->and($olivierOpinion->isPending())->toBeTrue()
         ->and($nadiaOpinion->isPending())->toBeTrue();
 
-    // 8. Olivier transmet un avis favorable.
+    // 8. Olivier submits a favorable opinion.
     $olivierOpinion->forceFill([
         'opinion_type' => DispenseRequest::OPINION_FAVORABLE,
         'opinion_comment' => 'Les acquis sont suffisants.',
@@ -145,10 +145,10 @@ it('permet de suivre le parcours de Léa avec deux avis de professeurs', functio
         ->whereNull('opinion_given_at')
         ->count();
 
-    // Nadia n'a pas encore transmis son avis.
+    // Nadia has not submitted her opinion yet.
     expect($pendingOpinions)->toBe(1);
 
-    // 9. Nadia transmet un avis défavorable.
+    // 9. Nadia submits an unfavorable opinion.
     $nadiaOpinion->forceFill([
         'opinion_type' => DispenseRequest::OPINION_UNFAVORABLE,
         'opinion_comment' => 'Certains objectifs du cours ne sont pas maîtrisés.',
@@ -163,8 +163,8 @@ it('permet de suivre le parcours de Léa avec deux avis de professeurs', functio
         ->and($olivierOpinion->isPending())->toBeFalse()
         ->and($nadiaOpinion->isPending())->toBeFalse();
 
-    // 10. Sophie prend sa décision après les deux avis.
-    // La transition est simulée dans ce test.
+    // 10. Sophie makes her decision after both opinions have been submitted.
+    // The status transition is simulated in this test.
     $request->forceFill([
         'status' => DispenseRequest::STATUS_AWAITING_DECISION,
     ])->save();
@@ -177,7 +177,7 @@ it('permet de suivre le parcours de Léa avec deux avis de professeurs', functio
 
     $request->refresh();
 
-    // 11. Vérification de la décision finale.
+    // 11. Verify the final decision.
     expect($request->status)
         ->toBe(DispenseRequest::STATUS_REFUSED)
         ->and($request->decision_reason)->not->toBeNull()

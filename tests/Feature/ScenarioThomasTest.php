@@ -9,29 +9,29 @@ use App\Models\User;
 
 /*
 |--------------------------------------------------------------------------
-| SCÉNARIO THOMAS — DOSSIER INCOMPLET
+| THOMAS SCENARIO — INCOMPLETE APPLICATION
 |--------------------------------------------------------------------------
 |
-| Vérifie le parcours d'un dossier incomplet :
-| - Dépôt initial par Thomas.
-| - Document manquant.
-| - Retour du dossier par Sophie avec un motif.
-| - Ajout du document manquant par Thomas.
-| - Préparation de la demande pour sa transmission au professeur.
+| Verifies the workflow of an incomplete application:
+| - Initial submission by Thomas.
+| - Missing document.
+| - Application returned by Sophie with a reason.
+| - Missing document uploaded by Thomas.
+| - Request prepared for forwarding to the teacher.
 |
-| Les autorisations et la re-soumission via l'interface restent
-| à tester lorsque les routes et contrôleurs seront disponibles.
+| Authorization and resubmission through the interface must still
+| be tested once the routes and controllers are available.
 |
 */
 
-it('permet de suivre le parcours de Thomas pour compléter une demande incomplète', function () {
+it('allows Thomas to complete the workflow for an incomplete dispense request', function () {
 
-    // 1. Création de la section.
+    // 1. Create the section.
     $section = Section::create([
         'name' => 'Informatique',
     ]);
 
-    // 2. Création des acteurs.
+    // 2. Create the actors.
     $thomas = User::factory()->create([
         'first_name' => 'Thomas',
         'last_name' => 'Collignon',
@@ -50,7 +50,7 @@ it('permet de suivre le parcours de Thomas pour compléter une demande incomplè
         'last_name' => 'Lardinois',
     ]);
 
-    // 3. Création du cours.
+    // 3. Create the course.
     $course = Course::create([
         'name' => 'Initiation aux bases de données',
         'session_count' => 24,
@@ -59,7 +59,7 @@ it('permet de suivre le parcours de Thomas pour compléter une demande incomplè
     $course->sections()->attach($section->id);
     $course->teachers()->attach($olivier->id);
 
-    // 4. Thomas dépose une demande.
+    // 4. Thomas submits a request.
     $request = new DispenseRequest();
 
     $request->forceFill([
@@ -70,13 +70,13 @@ it('permet de suivre le parcours de Thomas pour compléter une demande incomplè
         'submitted_at' => now(),
     ])->save();
 
-    // 5. Thomas fournit uniquement son relevé de cotes.
+    // 5. Thomas only provides his transcript.
     $request->documents()->create([
         'type' => 'transcript',
         'file_path' => 'documents/thomas/releve-cotes.pdf',
     ]);
 
-    // 6. Sophie vérifie les documents requis.
+    // 6. Sophie checks the required documents.
     $requiredDocuments = [
         'transcript',
         'course_description',
@@ -95,7 +95,7 @@ it('permet de suivre le parcours de Thomas pour compléter une demande incomplè
         'course_description',
     ]);
 
-    // Sophie renvoie le dossier en précisant le document manquant.
+    // Sophie returns the application and specifies the missing document.
     $request->forceFill([
         'status' => DispenseRequest::STATUS_INCOMPLETE,
         'incomplete_reason' => 'Le descriptif du cours suivi est manquant.',
@@ -108,10 +108,10 @@ it('permet de suivre le parcours de Thomas pour compléter une demande incomplè
         ->and($request->incomplete_reason)
         ->toBe('Le descriptif du cours suivi est manquant.');
 
-    // 7. Aucun avis ne doit encore être créé pour Olivier.
+    // 7. No opinion must be created for Olivier at this stage.
     expect($request->opinions()->count())->toBe(0);
 
-    // 8. Thomas ajoute le document manquant.
+    // 8. Thomas uploads the missing document.
     $request->documents()->create([
         'type' => 'course_description',
         'file_path' => 'documents/thomas/descriptif-cours.pdf',
@@ -128,14 +128,14 @@ it('permet de suivre le parcours de Thomas pour compléter une demande incomplè
 
     expect($missingDocuments)->toBe([]);
 
-    // 9. Simulation de la nouvelle soumission après complément.
+    // 9. Simulate resubmission after completing the application.
     $request->forceFill([
         'status' => DispenseRequest::STATUS_AWAITING_OPINION,
         'incomplete_reason' => null,
         'completed_at' => now(),
     ])->save();
 
-    // Création de l'avis en attente d'Olivier.
+    // Create Olivier's pending opinion.
     $olivierOpinion = new DispenseRequestOpinion();
 
     $olivierOpinion->forceFill([
@@ -145,7 +145,7 @@ it('permet de suivre le parcours de Thomas pour compléter une demande incomplè
 
     $request->refresh();
 
-    // 10. Vérification de l'état après complément.
+    // 10. Verify the application state after completion.
     expect($request->status)
         ->toBe(DispenseRequest::STATUS_AWAITING_OPINION)
         ->and($request->incomplete_reason)->toBeNull()

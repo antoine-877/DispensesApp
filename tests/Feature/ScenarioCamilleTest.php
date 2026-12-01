@@ -9,29 +9,29 @@ use App\Models\User;
 
 /*
 |--------------------------------------------------------------------------
-| SCÉNARIO CAMILLE — DEMANDE COMPLÈTE
+| CAMILLE SCENARIO — COMPLETE APPLICATION
 |--------------------------------------------------------------------------
 |
-| Vérifie le parcours d'une demande complète :
-| - Dépôt par Camille.
-| - Vérification des documents par Sophie.
-| - Transmission à Olivier uniquement.
-| - Avis favorable d'Olivier.
-| - Décision finale favorable de Sophie.
+| Verifies the workflow of a complete application:
+| - Submission by Camille.
+| - Document verification by Sophie.
+| - Forwarding to Olivier only.
+| - Favorable opinion from Olivier.
+| - Final approval by Sophie.
 |
-| Les actions métier sont simulées par des écritures en base.
-| Les autorisations et notifications restent à tester.
+| Business actions are simulated through database writes.
+| Authorization and notifications must be tested separately.
 |
 */
 
-it('permet de suivre le parcours de Camille pour une demande complète', function () {
+it('allows Camille to complete the workflow for a complete dispense request', function () {
 
-    // 1. Création de la section.
+    // 1. Create the section.
     $section = Section::create([
         'name' => 'Informatique',
     ]);
 
-    // 2. Création des acteurs.
+    // 2. Create the actors.
     $camille = User::factory()->create([
         'first_name' => 'Camille',
         'last_name' => 'Dethier',
@@ -55,7 +55,7 @@ it('permet de suivre le parcours de Camille pour une demande complète', functio
         'last_name' => 'Renard',
     ]);
 
-    // 3. Création du cours.
+    // 3. Create the course.
     $course = Course::create([
         'name' => 'Initiation aux bases de données',
         'session_count' => 24,
@@ -63,10 +63,10 @@ it('permet de suivre le parcours de Camille pour une demande complète', functio
 
     $course->sections()->attach($section->id);
 
-    // Seul Olivier enseigne ce cours dans ce scénario.
+    // Only Olivier teaches this course in this scenario.
     $course->teachers()->attach($olivier->id);
 
-    // 4. Camille dépose sa demande.
+    // 4. Camille submits her request.
     $request = new DispenseRequest();
 
     $request->forceFill([
@@ -77,7 +77,7 @@ it('permet de suivre le parcours de Camille pour une demande complète', functio
         'submitted_at' => now(),
     ])->save();
 
-    // 5. Camille fournit les deux documents requis.
+    // 5. Camille provides both required documents.
     $request->documents()->createMany([
         [
             'type' => 'transcript',
@@ -89,7 +89,7 @@ it('permet de suivre le parcours de Camille pour une demande complète', functio
         ],
     ]);
 
-    // 6. Sophie vérifie la complétude du dossier.
+    // 6. Sophie verifies that the application is complete.
     $requiredDocuments = [
         'transcript',
         'course_description',
@@ -106,13 +106,13 @@ it('permet de suivre le parcours de Camille pour une demande complète', functio
 
     expect($missingDocuments)->toBe([]);
 
-    // Simulation de la transmission à Olivier.
+    // Simulate forwarding the request to Olivier.
     $request->forceFill([
         'status' => DispenseRequest::STATUS_AWAITING_OPINION,
         'completed_at' => now(),
     ])->save();
 
-    // 7. Création de l'avis d'Olivier uniquement.
+    // 7. Create an opinion for Olivier only.
     $olivierOpinion = new DispenseRequestOpinion();
 
     $olivierOpinion->forceFill([
@@ -120,7 +120,7 @@ it('permet de suivre le parcours de Camille pour une demande complète', functio
         'teacher_id' => $olivier->id,
     ])->save();
 
-    // Nadia ne doit pas recevoir d'avis pour cette demande.
+    // Nadia must not receive an opinion request for this application.
     expect($request->opinions()->count())->toBe(1)
         ->and(
             $request->opinions()
@@ -133,7 +133,7 @@ it('permet de suivre le parcours de Camille pour une demande complète', functio
                 ->exists()
         )->toBeFalse();
 
-    // 8. Olivier transmet son avis favorable.
+    // 8. Olivier submits his favorable opinion.
     $olivierOpinion->forceFill([
         'opinion_type' => DispenseRequest::OPINION_FAVORABLE,
         'opinion_comment' => 'Les acquis de Camille correspondent au contenu du cours.',
@@ -146,7 +146,7 @@ it('permet de suivre le parcours de Camille pour une demande complète', functio
         ->and($olivierOpinion->opinion_comment)
         ->toBe('Les acquis de Camille correspondent au contenu du cours.');
 
-    // 9. Sophie prend la décision finale.
+    // 9. Sophie makes the final decision.
     $request->forceFill([
         'status' => DispenseRequest::STATUS_ACCEPTED,
         'decision_reason' => 'La demande est acceptée au vu des acquis présentés.',
@@ -155,7 +155,7 @@ it('permet de suivre le parcours de Camille pour une demande complète', functio
 
     $request->refresh();
 
-    // 10. Vérification du résultat final.
+    // 10. Verify the final result.
     expect($request->status)
         ->toBe(DispenseRequest::STATUS_ACCEPTED)
         ->and($request->decision_reason)->not->toBeNull()

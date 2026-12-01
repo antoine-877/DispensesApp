@@ -9,31 +9,31 @@ use App\Models\DispenseRequestOpinion;
 
 /*
 |--------------------------------------------------------------------------
-| TESTS TECHNIQUES DES MODÈLES DE DISPENSE
+| TECHNICAL TESTS FOR DISPENSE MODELS
 |--------------------------------------------------------------------------
 |
-| Ces tests vérifient les créations, les relations et les données
-| enregistrées en base de données.
+| These tests verify model creation, relationships, and data
+| stored in the database.
 |
-| Ils ne remplacent pas les tests fonctionnels des routes, des
-| autorisations, des notifications et des actions des utilisateurs.
+| They do not replace feature tests for routes, authorization,
+| notifications, or user actions.
 |
 */
 
 
 /*
 |--------------------------------------------------------------------------
-| 1. ACTEURS ET RÔLES
+| 1. ACTORS AND ROLES
 |--------------------------------------------------------------------------
 */
 
-it('crée les acteurs nécessaires aux scénarios de dispense', function () {
+it('creates the actors required for the dispense scenarios', function () {
 
     $section = Section::create([
         'name' => 'Informatique',
     ]);
 
-    // Étudiants.
+    // Students.
     $camille = User::factory()->create([
         'first_name' => 'Camille',
         'last_name' => 'Dethier',
@@ -58,13 +58,13 @@ it('crée les acteurs nécessaires aux scénarios de dispense', function () {
         'section_id' => $section->id,
     ]);
 
-    // Coordinatrice.
+    // Coordinator.
     $sophie = User::factory()->coordinator()->create([
         'first_name' => 'Sophie',
         'last_name' => 'Coordinatrice',
     ]);
 
-    // Professeurs.
+    // Teachers.
     $olivier = User::factory()->teacher()->create([
         'first_name' => 'Olivier',
         'last_name' => 'Lardinois',
@@ -75,7 +75,7 @@ it('crée les acteurs nécessaires aux scénarios de dispense', function () {
         'last_name' => 'Renard',
     ]);
 
-    // Vérification des rôles.
+    // Verify user roles.
     expect($camille->isStudent())->toBeTrue()
         ->and($thomas->isStudent())->toBeTrue()
         ->and($lea->isStudent())->toBeTrue()
@@ -85,7 +85,7 @@ it('crée les acteurs nécessaires aux scénarios de dispense', function () {
 });
 
 
-it('distingue les étudiants, professeurs et coordinateurs selon leur rôle', function () {
+it('distinguishes students, teachers, and coordinators based on their roles', function () {
 
     $student = User::factory()->create([
         'role' => 'student',
@@ -106,11 +106,11 @@ it('distingue les étudiants, professeurs et coordinateurs selon leur rôle', fu
 
 /*
 |--------------------------------------------------------------------------
-| 2. RELATIONS ENTRE LES COURS, SECTIONS ET PROFESSEURS
+| 2. RELATIONSHIPS BETWEEN COURSES, SECTIONS, AND TEACHERS
 |--------------------------------------------------------------------------
 */
 
-it('associe plusieurs professeurs à un cours via la table pivot', function () {
+it('associates multiple teachers with a course through the pivot table', function () {
 
     $section = Section::create([
         'name' => 'Informatique',
@@ -133,13 +133,13 @@ it('associe plusieurs professeurs à un cours via la table pivot', function () {
 
     $course->sections()->attach($section->id);
 
-    // Association des deux professeurs au cours.
+    // Associate both teachers with the course.
     $course->teachers()->attach([
         $olivier->id,
         $nadia->id,
     ]);
 
-    // Vérification depuis le cours.
+    // Verify the relationship from the course side.
     $teacherIds = $course->teachers()
         ->pluck('users.id')
         ->sort()
@@ -153,7 +153,7 @@ it('associe plusieurs professeurs à un cours via la table pivot', function () {
             ->all()
     );
 
-    // Vérification dans le sens inverse.
+    // Verify the inverse relationship.
     expect($olivier->taughtCourses->contains($course))->toBeTrue()
         ->and($nadia->taughtCourses->contains($course))->toBeTrue();
 });
@@ -161,11 +161,11 @@ it('associe plusieurs professeurs à un cours via la table pivot', function () {
 
 /*
 |--------------------------------------------------------------------------
-| 3. CRÉATION DES DEMANDES ET GESTION DES DOCUMENTS
+| 3. REQUEST CREATION AND DOCUMENT MANAGEMENT
 |--------------------------------------------------------------------------
 */
 
-it('associe les documents à une demande et identifie les documents manquants', function () {
+it('associates documents with a request and identifies missing documents', function () {
 
     $student = User::factory()->create();
 
@@ -184,7 +184,7 @@ it('associe les documents à une demande et identifie les documents manquants', 
         'submitted_at' => now(),
     ])->save();
 
-    // L'étudiant ne fournit que son relevé de cotes.
+    // The student only provides their transcript.
     $request->documents()->create([
         'type' => 'transcript',
         'file_path' => 'documents/transcript.pdf',
@@ -196,7 +196,7 @@ it('associe les documents à une demande et identifie les documents manquants', 
         ->and($documents->pluck('type')->all())->toContain('transcript')
         ->and($documents->pluck('type')->all())->not->toContain('course_description');
 
-    // Identification du document manquant.
+    // Identify the missing document.
     $requiredDocuments = [
         'transcript',
         'course_description',
@@ -213,14 +213,14 @@ it('associe les documents à une demande et identifie les documents manquants', 
 });
 
 
-it('identifie les dossiers complets et incomplets', function () {
+it('identifies complete and incomplete application files', function () {
 
     $requiredDocuments = [
         'transcript',
         'course_description',
     ];
 
-    // Dossier complet : les deux documents sont présents.
+    // Complete application: both documents are present.
     $completeDocuments = [
         'transcript',
         'course_description',
@@ -233,7 +233,7 @@ it('identifie les dossiers complets et incomplets', function () {
 
     expect($missingComplete)->toBe([]);
 
-    // Dossier incomplet : le descriptif du cours manque.
+    // Incomplete application: the course description is missing.
     $incompleteDocuments = [
         'transcript',
     ];
@@ -251,18 +251,18 @@ it('identifie les dossiers complets et incomplets', function () {
 
 /*
 |--------------------------------------------------------------------------
-| 4. GESTION DES AVIS DES PROFESSEURS
+| 4. TEACHER OPINION MANAGEMENT
 |--------------------------------------------------------------------------
 */
 
-it('permet à une demande de dispense de recevoir des avis indépendants de plusieurs professeurs', function () {
+it('allows a dispense request to receive independent opinions from multiple teachers', function () {
 
-    // Création de la section.
+    // Create the section.
     $section = Section::create([
         'name' => 'Informatique',
     ]);
 
-    // Création des utilisateurs.
+    // Create the users.
     $lea = User::factory()->create([
         'first_name' => 'Léa',
         'last_name' => 'Gilson',
@@ -273,7 +273,7 @@ it('permet à une demande de dispense de recevoir des avis indépendants de plus
     $olivier = User::factory()->teacher()->create();
     $nadia = User::factory()->teacher()->create();
 
-    // Création du cours.
+    // Create the course.
     $course = Course::create([
         'name' => 'Initiation aux bases de données',
         'session_count' => 24,
@@ -281,13 +281,13 @@ it('permet à une demande de dispense de recevoir des avis indépendants de plus
 
     $course->sections()->attach($section->id);
 
-    // Association des deux professeurs au cours.
+    // Associate both teachers with the course.
     $course->teachers()->attach([
         $olivier->id,
         $nadia->id,
     ]);
 
-    // Création de la demande.
+    // Create the request.
     $request = new DispenseRequest();
 
     $request->forceFill([
@@ -298,7 +298,7 @@ it('permet à une demande de dispense de recevoir des avis indépendants de plus
         'submitted_at' => now(),
     ])->save();
 
-    // Création de l'avis en attente d'Olivier.
+    // Create Olivier's pending opinion.
     $olivierOpinion = new DispenseRequestOpinion();
 
     $olivierOpinion->forceFill([
@@ -306,7 +306,7 @@ it('permet à une demande de dispense de recevoir des avis indépendants de plus
         'teacher_id' => $olivier->id,
     ])->save();
 
-    // Création de l'avis en attente de Nadia.
+    // Create Nadia's pending opinion.
     $nadiaOpinion = new DispenseRequestOpinion();
 
     $nadiaOpinion->forceFill([
@@ -314,7 +314,7 @@ it('permet à une demande de dispense de recevoir des avis indépendants de plus
         'teacher_id' => $nadia->id,
     ])->save();
 
-    // Vérification des relations et des avis en attente.
+    // Verify the relationships and pending opinions.
     expect($request->opinions)->toHaveCount(2)
         ->and($olivierOpinion->teacher->id)->toBe($olivier->id)
         ->and($nadiaOpinion->teacher->id)->toBe($nadia->id)
@@ -323,7 +323,7 @@ it('permet à une demande de dispense de recevoir des avis indépendants de plus
 });
 
 
-it('distingue les avis transmis des avis en attente', function () {
+it('distinguishes submitted opinions from pending opinions', function () {
 
     $section = Section::create([
         'name' => 'Informatique',
@@ -354,7 +354,7 @@ it('distingue les avis transmis des avis en attente', function () {
         'submitted_at' => now(),
     ])->save();
 
-    // Avis défavorable déjà transmis par Olivier.
+    // Unfavorable opinion already submitted by Olivier.
     $olivierOpinion = new DispenseRequestOpinion();
 
     $olivierOpinion->forceFill([
@@ -365,7 +365,7 @@ it('distingue les avis transmis des avis en attente', function () {
         'opinion_given_at' => now(),
     ])->save();
 
-    // Avis de Nadia encore en attente.
+    // Nadia's opinion is still pending.
     $nadiaOpinion = new DispenseRequestOpinion();
 
     $nadiaOpinion->forceFill([
@@ -378,7 +378,7 @@ it('distingue les avis transmis des avis en attente', function () {
 });
 
 
-it('identifie lorsque tous les avis des professeurs ont été transmis', function () {
+it('identifies when all teacher opinions have been submitted', function () {
 
     $section = Section::create([
         'name' => 'Informatique',
@@ -409,7 +409,7 @@ it('identifie lorsque tous les avis des professeurs ont été transmis', functio
         'submitted_at' => now(),
     ])->save();
 
-    // Création des deux avis attendus.
+    // Create both expected opinions.
     foreach ([$olivier, $nadia] as $teacher) {
 
         $opinion = new DispenseRequestOpinion();
@@ -420,14 +420,14 @@ it('identifie lorsque tous les avis des professeurs ont été transmis', functio
         ])->save();
     }
 
-    // Aucun avis n'a encore été transmis.
+    // No opinions have been submitted yet.
     expect(
         $request->opinions()
             ->whereNull('opinion_given_at')
             ->count()
     )->toBe(2);
 
-    // Olivier transmet son avis.
+    // Olivier submits his opinion.
     $request->opinions()
         ->where('teacher_id', $olivier->id)
         ->update([
@@ -441,7 +441,7 @@ it('identifie lorsque tous les avis des professeurs ont été transmis', functio
             ->count()
     )->toBe(1);
 
-    // Nadia transmet son avis.
+    // Nadia submits her opinion.
     $request->opinions()
         ->where('teacher_id', $nadia->id)
         ->update([
@@ -459,11 +459,11 @@ it('identifie lorsque tous les avis des professeurs ont été transmis', functio
 
 /*
 |--------------------------------------------------------------------------
-| 5. STATUTS DES DEMANDES DE DISPENSE
+| 5. DISPENSE REQUEST STATUSES
 |--------------------------------------------------------------------------
 */
 
-it('définit tous les statuts requis pour une demande de dispense', function () {
+it('defines all required statuses for a dispense request', function () {
 
     expect(DispenseRequest::STATUS_SUBMITTED)->toBe('submitted')
         ->and(DispenseRequest::STATUS_INCOMPLETE)->toBe('incomplete')
@@ -476,31 +476,31 @@ it('définit tous les statuts requis pour une demande de dispense', function () 
 
 /*
 |--------------------------------------------------------------------------
-| 6. DÉCISIONS FINALES
+| 6. FINAL DECISIONS
 |--------------------------------------------------------------------------
 */
 
-it('enregistre une décision finale favorable et son motif', function () {
+it('records a favorable final decision and its reason', function () {
 
-    // Création de la section.
+    // Create the section.
     $section = Section::create([
         'name' => 'Informatique',
     ]);
 
-    // Création de l'étudiant.
+    // Create the student.
     $student = User::factory()->create([
         'role' => 'student',
         'section_id' => $section->id,
     ]);
 
-    // Création du cours.
+    // Create the course.
     $course = Course::create([
         'name' => 'Initiation aux bases de données',
         'session_count' => 24,
     ]);
 
-    // Création de la demande.
-    // forceFill permet de renseigner les champs protégés par Fillable.
+    // Create the request.
+    // forceFill allows protected fields to be assigned despite Fillable restrictions.
     $request = new DispenseRequest();
 
     $request->forceFill([
@@ -511,7 +511,7 @@ it('enregistre une décision finale favorable et son motif', function () {
         'submitted_at' => now(),
     ])->save();
 
-    // Enregistrement de la décision favorable.
+    // Record the favorable decision.
     $decisionDate = now();
 
     $request->forceFill([
@@ -520,10 +520,10 @@ it('enregistre une décision finale favorable et son motif', function () {
         'decided_at' => $decisionDate,
     ])->save();
 
-    // Rechargement depuis la base de données.
+    // Reload the request from the database.
     $request->refresh();
 
-    // Vérification de la décision enregistrée.
+    // Verify the recorded decision.
     expect($request->status)->toBe(DispenseRequest::STATUS_ACCEPTED)
         ->and($request->decision_reason)
         ->toBe('Les acquis correspondent aux objectifs du cours.')
@@ -531,7 +531,7 @@ it('enregistre une décision finale favorable et son motif', function () {
 });
 
 
-it('enregistre un refus de dispense et son motif', function () {
+it('records a dispense refusal and its reason', function () {
 
     $section = Section::create([
         'name' => 'Informatique',
@@ -557,7 +557,7 @@ it('enregistre un refus de dispense et son motif', function () {
         'submitted_at' => now(),
     ])->save();
 
-    // Enregistrement de la décision défavorable.
+    // Record the unfavorable decision.
     $request->forceFill([
         'status' => DispenseRequest::STATUS_REFUSED,
         'decision_reason' => 'Les acquis ne couvrent pas suffisamment les objectifs du cours.',
