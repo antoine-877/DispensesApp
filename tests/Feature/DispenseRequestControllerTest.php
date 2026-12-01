@@ -324,7 +324,6 @@ test('a coordinator can mark a dispense request as complete', function () {
         ->not->toBeNull();
 });
 
-
 test('a coordinator cannot mark a request as complete without an assigned teacher', function () {
     $section = Section::create(['name' => 'Informatique']);
 
@@ -370,7 +369,6 @@ test('a coordinator cannot mark a request as complete without an assigned teache
 
     expect($dispenseRequest->opinions()->count())->toBe(0);
 });
-
 
 test('a coordinator can mark a request as complete without automatic document validation', function () {
     $section = Section::create(['name' => 'Informatique']);
@@ -423,7 +421,6 @@ test('a coordinator can mark a request as complete without automatic document va
 
     expect($dispenseRequest->opinions()->count())->toBe(1);
 });
-
 
 test('completing a dispense request creates an opinion for each teacher', function () {
     $section = Section::create([
@@ -563,7 +560,6 @@ test('a coordinator can accept a dispense request after all opinions are given',
         ->not->toBeNull();
 });
 
-
 test('a coordinator cannot decide when no opinions exist', function () {
     $section = Section::create(['name' => 'Informatique']);
 
@@ -614,7 +610,6 @@ test('a coordinator cannot decide when no opinions exist', function () {
 
     expect($dispenseRequest->opinions()->count())->toBe(0);
 });
-
 
 test('a coordinator cannot decide when an opinion is still pending', function () {
     $section = Section::create([

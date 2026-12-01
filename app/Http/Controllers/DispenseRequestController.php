@@ -310,7 +310,6 @@ class DispenseRequestController extends Controller
         return redirect()->route('dispense-requests.show', $dispenseRequest);
     }
 
-
     /**
      * Confirme la complétude du dossier et le transmet aux professeurs concernés.
      *
@@ -378,7 +377,6 @@ class DispenseRequestController extends Controller
         // Rediriger vers la demande après sa transmission.
         return redirect()->route('dispense-requests.show', $dispenseRequest);
     }
-
 
     public function decide(Request $request, DispenseRequest $dispenseRequest): RedirectResponse
     {
