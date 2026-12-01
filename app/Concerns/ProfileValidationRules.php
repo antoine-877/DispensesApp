@@ -51,6 +51,7 @@ trait ProfileValidationRules
         ];
     }
 
+    /** @return array<string, array<int, string>> */
     protected function extraProfileRules(): array
     {
         return [

@@ -7,22 +7,30 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['section_id', 'name', 'session_count'])]
+#[Fillable(['name', 'session_count'])]
 class Course extends Model
 {
+    /** @return BelongsToMany<User, $this> */
     public function teachers(): BelongsToMany
     {
-        return $this->belongsToMany(User::class);
+        return $this->belongsToMany(
+            User::class,
+            'course_teacher',
+            'course_id',
+            'teacher_id'
+        );
     }
 
+    /** @return HasMany<DispenseRequest, $this> */
     public function dispenseRequests(): HasMany
     {
         return $this->hasMany(DispenseRequest::class);
     }
 
-    public function sections()
+    /** @return BelongsToMany<Section, $this> */
+    public function sections(): BelongsToMany
     {
-        return $this->belongsToMany(Section::class)
+        return $this->belongsToMany(Section::class, 'course_sections')
             ->withTimestamps();
     }
 }

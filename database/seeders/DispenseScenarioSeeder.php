@@ -24,11 +24,13 @@ class DispenseScenarioSeeder extends Seeder
         $lea = $this->user('student', 'Léa', 'Gilson', 'lea.gilson@example.com', $section);
 
         $course = Course::firstOrCreate([
-            'section_id' => $section->id,
             'name' => 'Initiation aux bases de données',
         ], [
             'session_count' => 24,
         ]);
+
+        $course->sections()->syncWithoutDetaching([$section->id]);
+
         $course->teachers()->syncWithoutDetaching([$olivier->id, $nadia->id]);
 
         // Camille : dispense acceptée, les deux profs ont rendu un avis favorable

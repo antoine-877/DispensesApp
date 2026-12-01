@@ -28,11 +28,13 @@ class DispenseRequestOpinion extends Model
         return $this->opinion_given_at === null;
     }
 
+    /** @return BelongsTo<DispenseRequest, $this> */
     public function dispenseRequest(): BelongsTo
     {
         return $this->belongsTo(DispenseRequest::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(User::class, 'teacher_id');
