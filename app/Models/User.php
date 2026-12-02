@@ -24,7 +24,6 @@ use Illuminate\Support\Carbon;
  * @property string $last_name
  * @property-read string $name  (accesseur calculé, pas de colonne)
  * @property string $email
- * @property string|null $national_number
  * @property string|null $address
  * @property string|null $phone
  * @property Carbon|CarbonImmutable|null $email_verified_at
@@ -41,7 +40,6 @@ use Illuminate\Support\Carbon;
     'last_name',
     'email',
     'password',
-    'national_number',
     'address',
     'phone',
 ])]
@@ -50,7 +48,6 @@ use Illuminate\Support\Carbon;
     'two_factor_secret',
     'two_factor_recovery_codes',
     'remember_token',
-    'national_number',
 ])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -65,7 +62,6 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'national_number' => 'encrypted',
         ];
     }
 

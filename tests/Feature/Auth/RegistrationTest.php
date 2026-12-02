@@ -42,7 +42,6 @@ test('registration ignores optional profile fields', function () {
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
-        'national_number' => '00000000000',
         'address' => 'Rue du Test 1',
         'phone' => '0470000000',
         'section_id' => 1,
@@ -50,8 +49,7 @@ test('registration ignores optional profile fields', function () {
 
     $user = User::where('email', 'test@example.com')->firstOrFail();
 
-    expect($user->national_number)->toBeNull()
-        ->and($user->address)->toBeNull()
+    expect($user->address)->toBeNull()
         ->and($user->phone)->toBeNull()
         ->and($user->section_id)->toBeNull();
 });

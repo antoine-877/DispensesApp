@@ -31,19 +31,12 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
-            'national_number' => null,
             'address' => fake()->address(),
             'phone' => fake()->phoneNumber(),
             'remember_token' => Str::random(10),
         ];
     }
 
-    public function withNationalNumber(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'national_number' => fake()->unique()->numerify('###########'),
-        ]);
-    }
 
     /**
      * Indicate that the user is a teacher.
