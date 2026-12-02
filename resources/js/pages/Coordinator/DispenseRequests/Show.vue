@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
@@ -97,33 +96,28 @@ const statusClasses: Record<string, string> = {
     refused: 'bg-red-100 text-red-800',
 };
 
-const canMarkIncomplete =
-    props.dispenseRequest.status === 'submitted';
+const canMarkIncomplete = props.dispenseRequest.status === 'submitted';
 
-const canMarkComplete =
-    props.dispenseRequest.status === 'submitted';
+const canMarkComplete = props.dispenseRequest.status === 'submitted';
 
-const canDecide =
-    props.dispenseRequest.status === 'awaiting_decision';
+const canDecide = props.dispenseRequest.status === 'awaiting_decision';
 
 const submitIncomplete = () => {
     incompleteForm.patch(
-        `/dispense-requests/${props.dispenseRequest.id}/incomplete`
+        `/dispense-requests/${props.dispenseRequest.id}/incomplete`,
     );
 };
 
 const markComplete = () => {
     if (confirm('Envoyer cette demande aux professeurs pour avis ?')) {
         completeForm.patch(
-            `/dispense-requests/${props.dispenseRequest.id}/complete`
+            `/dispense-requests/${props.dispenseRequest.id}/complete`,
         );
     }
 };
 
 const submitDecision = () => {
-    decisionForm.patch(
-        `/dispense-requests/${props.dispenseRequest.id}/decide`
-    );
+    decisionForm.patch(`/dispense-requests/${props.dispenseRequest.id}/decide`);
 };
 </script>
 
@@ -131,9 +125,10 @@ const submitDecision = () => {
     <Head title="Détail de la demande" />
 
     <div class="mx-auto max-w-5xl space-y-8 px-4 py-8">
-
         <!-- En-tête -->
-        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div
+            class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
+        >
             <div>
                 <Link
                     href="/coordinator/dispense-requests"
@@ -149,14 +144,22 @@ const submitDecision = () => {
 
             <span
                 class="inline-flex w-fit rounded-full px-3 py-1 text-sm font-medium"
-                :class="statusClasses[dispenseRequest.status] ?? 'bg-gray-100 text-gray-800'"
+                :class="
+                    statusClasses[dispenseRequest.status] ??
+                    'bg-gray-100 text-gray-800'
+                "
             >
-                {{ statusLabels[dispenseRequest.status] ?? dispenseRequest.status }}
+                {{
+                    statusLabels[dispenseRequest.status] ??
+                    dispenseRequest.status
+                }}
             </span>
         </div>
 
         <!-- Informations générales -->
-        <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <section
+            class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+        >
             <h2 class="mb-5 text-lg font-semibold text-gray-900">
                 Informations générales
             </h2>
@@ -192,7 +195,9 @@ const submitDecision = () => {
                 </div>
 
                 <div>
-                    <p class="text-sm text-gray-500">Date de traitement du dossier</p>
+                    <p class="text-sm text-gray-500">
+                        Date de traitement du dossier
+                    </p>
                     <p class="font-medium text-gray-900">
                         {{ formatDate(dispenseRequest.completed_at) }}
                     </p>
@@ -208,7 +213,9 @@ const submitDecision = () => {
         </section>
 
         <!-- Motif de la demande -->
-        <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <section
+            class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+        >
             <h2 class="mb-3 text-lg font-semibold text-gray-900">
                 Motif de la demande
             </h2>
@@ -219,7 +226,9 @@ const submitDecision = () => {
         </section>
 
         <!-- Documents -->
-        <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <section
+            class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+        >
             <h2 class="mb-4 text-lg font-semibold text-gray-900">
                 Documents justificatifs
             </h2>
@@ -279,16 +288,15 @@ const submitDecision = () => {
                 Avis des professeurs
             </h2>
 
-            <div
-                v-if="dispenseRequest.opinions.length"
-                class="space-y-4"
-            >
+            <div v-if="dispenseRequest.opinions.length" class="space-y-4">
                 <div
                     v-for="opinion in dispenseRequest.opinions"
                     :key="opinion.id"
                     class="rounded-lg border border-gray-200 p-4"
                 >
-                    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                    <div
+                        class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center"
+                    >
                         <div>
                             <p class="font-semibold text-gray-900">
                                 {{ opinion.teacher.first_name }}
@@ -304,12 +312,18 @@ const submitDecision = () => {
                             v-if="opinion.opinion_type"
                             class="w-fit rounded-full px-3 py-1 text-sm font-medium"
                             :class="{
-                                'bg-green-100 text-green-800': opinion.opinion_type === 'favorable',
-                                'bg-red-100 text-red-800': opinion.opinion_type === 'unfavorable',
-                                'bg-yellow-100 text-yellow-800': opinion.opinion_type === 'conditional',
+                                'bg-green-100 text-green-800':
+                                    opinion.opinion_type === 'favorable',
+                                'bg-red-100 text-red-800':
+                                    opinion.opinion_type === 'unfavorable',
+                                'bg-yellow-100 text-yellow-800':
+                                    opinion.opinion_type === 'conditional',
                             }"
                         >
-                            {{ opinionLabels[opinion.opinion_type] ?? opinion.opinion_type }}
+                            {{
+                                opinionLabels[opinion.opinion_type] ??
+                                opinion.opinion_type
+                            }}
                         </span>
 
                         <span
@@ -352,7 +366,10 @@ const submitDecision = () => {
             <p class="mb-2 text-sm text-gray-500">
                 Décision :
                 <strong>
-                    {{ statusLabels[dispenseRequest.status] ?? dispenseRequest.status }}
+                    {{
+                        statusLabels[dispenseRequest.status] ??
+                        dispenseRequest.status
+                    }}
                 </strong>
             </p>
 
@@ -394,7 +411,7 @@ const submitDecision = () => {
                             v-model="incompleteForm.incomplete_reason"
                             rows="4"
                             required
-                            class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                             placeholder="Expliquez à l'étudiant les éléments à corriger ou à compléter..."
                         ></textarea>
 
@@ -411,7 +428,11 @@ const submitDecision = () => {
                         :disabled="incompleteForm.processing"
                         class="rounded-lg bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700 disabled:opacity-50"
                     >
-                        {{ incompleteForm.processing ? 'Envoi...' : 'Renvoyer à l’étudiant' }}
+                        {{
+                            incompleteForm.processing
+                                ? 'Envoi...'
+                                : 'Renvoyer à l’étudiant'
+                        }}
                     </button>
                 </form>
 
@@ -421,8 +442,8 @@ const submitDecision = () => {
                     </h3>
 
                     <p class="mb-3 text-sm text-gray-600">
-                        Le dossier est complet. Les professeurs associés au cours
-                        recevront une demande d'avis.
+                        Le dossier est complet. Les professeurs associés au
+                        cours recevront une demande d'avis.
                     </p>
 
                     <button
@@ -431,7 +452,11 @@ const submitDecision = () => {
                         :disabled="completeForm.processing"
                         class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
                     >
-                        {{ completeForm.processing ? 'Envoi...' : 'Confirmer que le dossier est complet' }}
+                        {{
+                            completeForm.processing
+                                ? 'Envoi...'
+                                : 'Confirmer que le dossier est complet'
+                        }}
                     </button>
                 </div>
             </div>
@@ -439,8 +464,8 @@ const submitDecision = () => {
             <!-- Prendre une décision -->
             <div v-if="canDecide" class="space-y-4">
                 <p class="text-sm text-gray-600">
-                    Tous les professeurs ont transmis leur avis. Tu peux maintenant
-                    prendre la décision finale.
+                    Tous les professeurs ont transmis leur avis. Tu peux
+                    maintenant prendre la décision finale.
                 </p>
 
                 <form @submit.prevent="submitDecision" class="space-y-4">
@@ -455,9 +480,11 @@ const submitDecision = () => {
                         <select
                             id="decision_status"
                             v-model="decisionForm.status"
-                            class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                         >
-                            <option value="accepted">Accepter la demande</option>
+                            <option value="accepted">
+                                Accepter la demande
+                            </option>
                             <option value="refused">Refuser la demande</option>
                         </select>
 
@@ -482,7 +509,7 @@ const submitDecision = () => {
                             v-model="decisionForm.decision_reason"
                             rows="4"
                             required
-                            class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                             placeholder="Expliquez la décision prise..."
                         ></textarea>
 
@@ -499,11 +526,14 @@ const submitDecision = () => {
                         :disabled="decisionForm.processing"
                         class="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
                     >
-                        {{ decisionForm.processing ? 'Enregistrement...' : 'Enregistrer la décision' }}
+                        {{
+                            decisionForm.processing
+                                ? 'Enregistrement...'
+                                : 'Enregistrer la décision'
+                        }}
                     </button>
                 </form>
             </div>
         </section>
-
     </div>
 </template>

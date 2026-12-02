@@ -5,7 +5,6 @@ use App\Models\DispenseRequest;
 use App\Models\Section;
 use App\Models\User;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\DB;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();

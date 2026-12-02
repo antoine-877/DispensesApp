@@ -48,9 +48,7 @@ const form = useForm({
 });
 
 const selectedSection = computed(() => {
-    return props.sections.find(
-        (section) => section.id === form.section_id
-    );
+    return props.sections.find((section) => section.id === form.section_id);
 });
 
 // Si l'étudiant change de section, on réinitialise le cours choisi.
@@ -59,7 +57,7 @@ watch(
     () => {
         form.course_id = null;
         form.clearErrors('section_id', 'course_id');
-    }
+    },
 );
 
 // Supprime les fichiers associés à un type lorsqu'il est décoché.
@@ -67,7 +65,7 @@ function toggleDocumentType(type: string) {
     form.clearErrors(
         'document_types',
         `documents_by_type.${type}`,
-        'other_document_type'
+        'other_document_type',
     );
 
     if (!form.document_types.includes(type)) {
@@ -83,9 +81,7 @@ function toggleDocumentType(type: string) {
 function handleFiles(type: string, event: Event) {
     const target = event.target as HTMLInputElement;
 
-    form.documents_by_type[type] = target.files
-        ? Array.from(target.files)
-        : [];
+    form.documents_by_type[type] = target.files ? Array.from(target.files) : [];
 
     form.clearErrors(`documents_by_type.${type}`);
 }
@@ -97,28 +93,22 @@ function submit() {
     if (!form.basis) {
         form.setError(
             'basis',
-            'Veuillez sélectionner une base pour votre demande.'
+            'Veuillez sélectionner une base pour votre demande.',
         );
     }
 
     if (!form.section_id) {
-        form.setError(
-            'section_id',
-            'Veuillez sélectionner une section.'
-        );
+        form.setError('section_id', 'Veuillez sélectionner une section.');
     }
 
     if (!form.course_id) {
-        form.setError(
-            'course_id',
-            'Veuillez sélectionner un cours.'
-        );
+        form.setError('course_id', 'Veuillez sélectionner un cours.');
     }
 
     if (form.document_types.length === 0) {
         form.setError(
             'document_types',
-            'Veuillez sélectionner au moins un type de document.'
+            'Veuillez sélectionner au moins un type de document.',
         );
     }
 
@@ -126,7 +116,7 @@ function submit() {
         if (!form.documents_by_type[type]?.length) {
             form.setError(
                 `documents_by_type.${type}`,
-                'Veuillez ajouter au moins un fichier pour ce type de document.'
+                'Veuillez ajouter au moins un fichier pour ce type de document.',
             );
         }
     }
@@ -137,7 +127,7 @@ function submit() {
     ) {
         form.setError(
             'other_document_type',
-            'Veuillez préciser le type de document.'
+            'Veuillez préciser le type de document.',
         );
     }
 
@@ -458,7 +448,7 @@ function submit() {
                             v-if="
                                 form.document_types.includes(documentType.value)
                             "
-                            class="ml-7 mt-3"
+                            class="mt-3 ml-7"
                         >
                             <!-- PRÉCISION AUTRE -->
                             <div
@@ -576,8 +566,8 @@ function submit() {
                 >
                     {{
                         form.processing
-                            ? "Envoi en cours..."
-                            : "Soumettre ma demande"
+                            ? 'Envoi en cours...'
+                            : 'Soumettre ma demande'
                     }}
                 </button>
             </div>

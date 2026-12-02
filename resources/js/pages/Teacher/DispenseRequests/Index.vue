@@ -36,22 +36,23 @@ const props = defineProps<{
 const activeFilter = ref<'pending' | 'history'>('pending');
 
 const pendingRequests = computed(() =>
-    props.dispenseRequests.filter(request =>
-        request.status === 'awaiting_opinion' &&
-        request.opinions.some(opinion => !opinion.opinion_given_at)
-    )
+    props.dispenseRequests.filter(
+        (request) =>
+            request.status === 'awaiting_opinion' &&
+            request.opinions.some((opinion) => !opinion.opinion_given_at),
+    ),
 );
 
 const historyRequests = computed(() =>
-    props.dispenseRequests.filter(request =>
-        request.opinions.some(opinion => opinion.opinion_given_at)
-    )
+    props.dispenseRequests.filter((request) =>
+        request.opinions.some((opinion) => opinion.opinion_given_at),
+    ),
 );
 
 const displayedRequests = computed(() =>
     activeFilter.value === 'pending'
         ? pendingRequests.value
-        : historyRequests.value
+        : historyRequests.value,
 );
 
 function formatDate(date: string | null): string {
@@ -96,7 +97,8 @@ function getOpinionLabel(opinion: Opinion | undefined): string {
             </h1>
 
             <p class="mt-2 text-gray-600">
-                Consultez les demandes qui vous sont attribuées et transmettez vos avis.
+                Consultez les demandes qui vous sont attribuées et transmettez
+                vos avis.
             </p>
         </div>
 
@@ -106,9 +108,11 @@ function getOpinionLabel(opinion: Opinion | undefined): string {
                 type="button"
                 @click="activeFilter = 'pending'"
                 class="border-b-2 px-4 py-3 text-sm font-medium transition"
-                :class="activeFilter === 'pending'
-                    ? 'border-blue-600 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-800'"
+                :class="
+                    activeFilter === 'pending'
+                        ? 'border-blue-600 text-blue-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-800'
+                "
             >
                 À traiter
                 <span class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs">
@@ -120,9 +124,11 @@ function getOpinionLabel(opinion: Opinion | undefined): string {
                 type="button"
                 @click="activeFilter = 'history'"
                 class="border-b-2 px-4 py-3 text-sm font-medium transition"
-                :class="activeFilter === 'history'
-                    ? 'border-blue-600 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-800'"
+                :class="
+                    activeFilter === 'history'
+                        ? 'border-blue-600 text-blue-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-800'
+                "
             >
                 Historique
                 <span class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs">
@@ -144,7 +150,9 @@ function getOpinionLabel(opinion: Opinion | undefined): string {
                             Demande #{{ request.id }}
                         </span>
 
-                        <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
+                        <span
+                            class="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700"
+                        >
                             {{ getStatusLabel(request.status) }}
                         </span>
                     </div>
@@ -184,15 +192,19 @@ function getOpinionLabel(opinion: Opinion | undefined): string {
             class="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center"
         >
             <h2 class="text-lg font-semibold text-gray-800">
-                {{ activeFilter === 'pending'
-                    ? 'Aucune demande à traiter'
-                    : 'Aucun avis transmis' }}
+                {{
+                    activeFilter === 'pending'
+                        ? 'Aucune demande à traiter'
+                        : 'Aucun avis transmis'
+                }}
             </h2>
 
             <p class="mt-2 text-sm text-gray-500">
-                {{ activeFilter === 'pending'
-                    ? 'Vous n’avez actuellement aucune demande nécessitant votre avis.'
-                    : 'Les demandes pour lesquelles vous avez donné votre avis apparaîtront ici.' }}
+                {{
+                    activeFilter === 'pending'
+                        ? 'Vous n’avez actuellement aucune demande nécessitant votre avis.'
+                        : 'Les demandes pour lesquelles vous avez donné votre avis apparaîtront ici.'
+                }}
             </p>
         </div>
     </div>

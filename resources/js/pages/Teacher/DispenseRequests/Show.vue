@@ -1,7 +1,5 @@
-
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-
 
 interface Student {
     first_name: string;
@@ -47,9 +45,9 @@ const props = defineProps<{
 const opinion = props.dispenseRequest.opinions?.[0] ?? null;
 
 const canGiveOpinion =
-    props.dispenseRequest.status === 'awaiting_opinion'
-    && opinion !== null
-    && opinion.opinion_given_at === null;
+    props.dispenseRequest.status === 'awaiting_opinion' &&
+    opinion !== null &&
+    opinion.opinion_given_at === null;
 
 const form = useForm({
     opinion_type: opinion?.opinion_type ?? '',
@@ -105,7 +103,7 @@ function getOpinionLabel(type: string | null): string {
         conditional: 'Sous conditions',
     };
 
-    return type ? labels[type] ?? type : 'Aucun avis';
+    return type ? (labels[type] ?? type) : 'Aucun avis';
 }
 </script>
 
@@ -134,7 +132,9 @@ function getOpinionLabel(type: string | null): string {
         </div>
 
         <!-- Informations sur l'étudiant -->
-        <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <section
+            class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+        >
             <h2 class="text-lg font-semibold text-gray-900">
                 Informations sur l'étudiant
             </h2>
@@ -158,7 +158,9 @@ function getOpinionLabel(type: string | null): string {
         </section>
 
         <!-- Informations sur la demande -->
-        <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <section
+            class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+        >
             <h2 class="text-lg font-semibold text-gray-900">
                 Informations sur la demande
             </h2>
@@ -188,7 +190,9 @@ function getOpinionLabel(type: string | null): string {
         </section>
 
         <!-- Documents -->
-        <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <section
+            class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+        >
             <h2 class="text-lg font-semibold text-gray-900">
                 Documents transmis
             </h2>
@@ -235,7 +239,8 @@ function getOpinionLabel(type: string | null): string {
             </h2>
 
             <p class="mt-1 text-sm text-gray-500">
-                Sélectionnez votre avis et ajoutez un commentaire pour la coordinatrice.
+                Sélectionnez votre avis et ajoutez un commentaire pour la
+                coordinatrice.
             </p>
 
             <form @submit.prevent="submitOpinion" class="mt-6 space-y-6">
@@ -282,7 +287,10 @@ function getOpinionLabel(type: string | null): string {
                         </label>
                     </div>
 
-                    <p v-if="form.errors.opinion_type" class="mt-2 text-sm text-red-600">
+                    <p
+                        v-if="form.errors.opinion_type"
+                        class="mt-2 text-sm text-red-600"
+                    >
                         {{ form.errors.opinion_type }}
                     </p>
                 </div>
@@ -300,10 +308,13 @@ function getOpinionLabel(type: string | null): string {
                         v-model="form.opinion_comment"
                         rows="5"
                         placeholder="Expliquez votre avis à la coordinatrice..."
-                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                     ></textarea>
 
-                    <p v-if="form.errors.opinion_comment" class="mt-2 text-sm text-red-600">
+                    <p
+                        v-if="form.errors.opinion_comment"
+                        class="mt-2 text-sm text-red-600"
+                    >
                         {{ form.errors.opinion_comment }}
                     </p>
                 </div>
@@ -314,7 +325,11 @@ function getOpinionLabel(type: string | null): string {
                         :disabled="form.processing"
                         class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        {{ form.processing ? 'Envoi en cours...' : 'Envoyer mon avis' }}
+                        {{
+                            form.processing
+                                ? 'Envoi en cours...'
+                                : 'Envoyer mon avis'
+                        }}
                     </button>
                 </div>
             </form>
@@ -325,9 +340,7 @@ function getOpinionLabel(type: string | null): string {
             v-else-if="opinion?.opinion_given_at"
             class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
         >
-            <h2 class="text-lg font-semibold text-gray-900">
-                Votre avis
-            </h2>
+            <h2 class="text-lg font-semibold text-gray-900">Votre avis</h2>
 
             <div class="mt-4">
                 <p class="text-sm text-gray-500">Décision proposée</p>
