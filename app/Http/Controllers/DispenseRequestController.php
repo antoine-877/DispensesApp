@@ -127,6 +127,36 @@ class DispenseRequestController extends Controller
         // Seul un étudiant peut créer une demande
         abort_unless($user->isStudent(), 403);
 
+        if (! $request->exists('document_types')) {
+            $validated = $request->validate([
+                'course_id' => ['required', 'integer', 'exists:courses,id'],
+                'basis' => ['required', 'string', 'max:255'],
+            ]);
+
+            abort_unless(
+                $user->section_id !== null
+                    && Course::whereKey($validated['course_id'])
+                        ->whereHas('sections', function ($query) use ($user) {
+                            $query->where('sections.id', $user->section_id);
+                        })
+                        ->exists(),
+                403
+            );
+
+            $dispenseRequest = DB::transaction(function () use ($validated, $user) {
+                $dispenseRequest = new DispenseRequest;
+                $dispenseRequest->course_id = $validated['course_id'];
+                $dispenseRequest->basis = $validated['basis'];
+                $dispenseRequest->status = DispenseRequest::STATUS_DRAFT;
+                $dispenseRequest->student()->associate($user);
+                $dispenseRequest->save();
+
+                return $dispenseRequest;
+            });
+
+            return redirect()->route('dispense-requests.show', $dispenseRequest);
+        }
+
         // Les types de documents autorisés
         $allowedDocumentTypes = [
             'diploma',
@@ -501,9 +531,9 @@ class DispenseRequestController extends Controller
 
         // Validation des informations de la demande.
         $validated = $request->validate([
-            'section_id' => ['required', 'exists:sections,id'],
+            'section_id' => ['nullable', 'integer', 'exists:sections,id'],
             'course_id' => ['required', 'exists:courses,id'],
-            'basis' => ['required', 'in:formation,experience,autre'],
+            'basis' => ['required', 'string', 'max:255'],
 
             // Documents à supprimer.
             'delete_document_ids' => ['nullable', 'array'],
@@ -522,9 +552,19 @@ class DispenseRequestController extends Controller
         ]);
 
         // Vérifier que le cours appartient bien à la section sélectionnée.
+        $sectionId = $validated['section_id'] ?? $user->section_id;
+
+        if ($sectionId === null) {
+            return back()
+                ->withErrors([
+                    'section_id' => 'Veuillez sélectionner une section.',
+                ])
+                ->withInput();
+        }
+
         $courseBelongsToSection = Course::whereKey($validated['course_id'])
-            ->whereHas('sections', function ($query) use ($validated) {
-                $query->where('sections.id', $validated['section_id']);
+            ->whereHas('sections', function ($query) use ($sectionId) {
+                $query->where('sections.id', $sectionId);
             })
             ->exists();
 
@@ -607,7 +647,7 @@ class DispenseRequestController extends Controller
         }
 
         return redirect()
-            ->route('student.dispense-requests.show', $dispenseRequest->id)
+            ->route('dispense-requests.show', $dispenseRequest->id)
             ->with('success', 'Votre demande a bien été modifiée.');
     }
 
@@ -662,7 +702,7 @@ class DispenseRequestController extends Controller
             'incomplete_reason' => $validated['incomplete_reason'],
         ])->save();
 
-        return redirect()->route('coordinator.dispense-requests.show', $dispenseRequest);
+        return redirect()->route('dispense-requests.show', $dispenseRequest);
     }
 
     public function markComplete(DispenseRequest $dispenseRequest): RedirectResponse
@@ -701,7 +741,7 @@ class DispenseRequestController extends Controller
             }
         });
 
-        return redirect()->route('coordinator.dispense-requests.show', $dispenseRequest);
+        return redirect()->route('dispense-requests.show', $dispenseRequest);
     }
 
     public function decide(Request $request, DispenseRequest $dispenseRequest): RedirectResponse
@@ -729,6 +769,6 @@ class DispenseRequestController extends Controller
 
         abort_unless($updated === 1, 403);
 
-        return redirect()->route('coordinator.dispense-requests.show', $dispenseRequest);
+        return redirect()->route('dispense-requests.show', $dispenseRequest);
     }
 }

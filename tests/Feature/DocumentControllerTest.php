@@ -88,7 +88,7 @@ test('a student can upload a document to an editable request', function ($status
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $this->dispenseRequest)
+        route('student.dispense-requests.show', $this->dispenseRequest)
     );
 
     $document = $this->dispenseRequest->documents()->firstOrFail();

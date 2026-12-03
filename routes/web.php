@@ -22,9 +22,7 @@ Route::inertia('/', 'Welcome')->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
 
     // Route utilisée par Laravel après la connexion
-    Route::get('/dashboard', function () {
-        return redirect()->route('user.redirect');
-    })->name('dashboard');
+    Route::inertia('/dashboard', 'Dashboard')->name('dashboard');
 
     // Redirection vers l'espace correspondant au rôle
     Route::get('/espace', function () {
@@ -81,6 +79,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // --------------------------------------------------
     // ROUTES COMMUNES
     // --------------------------------------------------
+
+    Route::get('/dispense-requests/{dispenseRequest}', [DispenseRequestController::class, 'show'])
+        ->name('dispense-requests.show');
 
     // Création d'une demande
     Route::post('/dispense-requests', [DispenseRequestController::class, 'store'])
