@@ -1,3 +1,4 @@
+```vue
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
@@ -16,14 +17,14 @@ defineProps<{
 
 defineOptions({
     layout: {
-        title: 'Create an account',
-        description: 'Enter your details below to create your account',
+        title: 'Créer un compte',
+        description: 'Complétez les informations ci-dessous pour créer votre compte.',
     },
 });
 </script>
 
 <template>
-    <Head title="Register" />
+    <Head title="Inscription" />
 
     <Form
         v-bind="store.form()"
@@ -33,7 +34,7 @@ defineOptions({
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="name">Name</Label>
+                <Label for="name">Nom complet</Label>
                 <Input
                     id="name"
                     type="text"
@@ -42,13 +43,13 @@ defineOptions({
                     :tabindex="1"
                     autocomplete="name"
                     name="name"
-                    placeholder="Full name"
+                    placeholder="Votre nom complet"
                 />
                 <InputError :message="errors.name" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="email">Adresse e-mail</Label>
                 <Input
                     id="email"
                     type="email"
@@ -56,34 +57,62 @@ defineOptions({
                     :tabindex="2"
                     autocomplete="email"
                     name="email"
-                    placeholder="email@example.com"
+                    placeholder="exemple@email.com"
                 />
                 <InputError :message="errors.email" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="password">Password</Label>
+                <Label for="address">Adresse postale</Label>
+                <Input
+                    id="address"
+                    type="text"
+                    required
+                    :tabindex="3"
+                    autocomplete="street-address"
+                    name="address"
+                    placeholder="Rue, numéro, code postal, ville"
+                />
+                <InputError :message="errors.address" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="phone">Numéro de téléphone</Label>
+                <Input
+                    id="phone"
+                    type="tel"
+                    required
+                    :tabindex="4"
+                    autocomplete="tel"
+                    name="phone"
+                    placeholder="Ex. : 0470 12 34 56"
+                />
+                <InputError :message="errors.phone" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="password">Mot de passe</Label>
                 <PasswordInput
                     id="password"
                     required
-                    :tabindex="3"
+                    :tabindex="5"
                     autocomplete="new-password"
                     name="password"
-                    placeholder="Password"
+                    placeholder="Choisissez un mot de passe"
                     :passwordrules="passwordRules"
                 />
                 <InputError :message="errors.password" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
+                <Label for="password_confirmation">Confirmer le mot de passe</Label>
                 <PasswordInput
                     id="password_confirmation"
                     required
-                    :tabindex="4"
+                    :tabindex="6"
                     autocomplete="new-password"
                     name="password_confirmation"
-                    placeholder="Confirm password"
+                    placeholder="Confirmez votre mot de passe"
                     :passwordrules="passwordRules"
                 />
                 <InputError :message="errors.password_confirmation" />
@@ -92,23 +121,25 @@ defineOptions({
             <Button
                 type="submit"
                 class="mt-2 w-full"
-                tabindex="5"
+                tabindex="7"
                 :disabled="processing"
                 data-test="register-user-button"
             >
                 <Spinner v-if="processing" />
-                Create account
+                Créer mon compte
             </Button>
         </div>
 
         <div class="text-center text-sm text-muted-foreground">
-            Already have an account?
+            Vous avez déjà un compte ?
             <TextLink
                 :href="login()"
                 class="underline underline-offset-4"
-                :tabindex="6"
-                >Log in</TextLink
+                :tabindex="8"
             >
+                Se connecter
+            </TextLink>
         </div>
     </Form>
 </template>
+```
