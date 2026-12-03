@@ -73,6 +73,7 @@ class DocumentController extends Controller
     public function download(Document $document): StreamedResponse
     {
         $user = auth()->user();
+        
 
         abort_unless($user instanceof User, 403);
 

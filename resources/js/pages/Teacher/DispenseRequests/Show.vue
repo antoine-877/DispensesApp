@@ -147,13 +147,6 @@ function getOpinionLabel(type: string | null): string {
                         {{ dispenseRequest.student.last_name }}
                     </p>
                 </div>
-
-                <div>
-                    <p class="text-sm text-gray-500">Adresse e-mail</p>
-                    <p class="mt-1 font-medium text-gray-900">
-                        {{ dispenseRequest.student.email }}
-                    </p>
-                </div>
             </div>
         </section>
 
