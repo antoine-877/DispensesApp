@@ -73,7 +73,6 @@ class DocumentController extends Controller
     public function download(Document $document): StreamedResponse
     {
         $user = auth()->user();
-        
 
         abort_unless($user instanceof User, 403);
 
@@ -111,11 +110,11 @@ class DocumentController extends Controller
         }
 
         abort_unless(
-            Storage::disk('local')->exists($document->file_path),
+            Storage::disk('public')->exists($document->file_path),
             404
         );
 
-        return Storage::disk('local')->download($document->file_path);
+        return Storage::disk('public')->download($document->file_path);
     }
 
     public function destroy(Document $document): RedirectResponse

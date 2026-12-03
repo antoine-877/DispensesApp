@@ -361,7 +361,7 @@ class DispenseRequestController extends Controller
                     'id' => $document->id,
                     'type' => $document->type,
                     'uploaded_at' => $document->uploaded_at,
-                    'url' => Storage::disk('public')->url($document->file_path),
+                    'url' => route('documents.download', $document),
                 ];
             }),
         ];
