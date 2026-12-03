@@ -114,6 +114,7 @@ class DocumentController extends Controller
         }
 
         abort_unless(Storage::disk('public')->exists($document->file_path), 404);
+
         return Storage::disk('public')->download($document->file_path);
     }
 
