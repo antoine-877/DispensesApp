@@ -67,7 +67,10 @@ class DocumentController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('dispense-requests.show', $dispenseRequest);
+        return redirect()->route(
+            'student.dispense-requests.show',
+            $dispenseRequest
+        );
     }
 
     public function download(Document $document): StreamedResponse
@@ -83,7 +86,6 @@ class DocumentController extends Controller
                 $dispenseRequest->student_id === $user->id,
                 403
             );
-
         } elseif ($user->isTeacher()) {
             abort_unless(
                 $dispenseRequest->opinions()
@@ -98,21 +100,20 @@ class DocumentController extends Controller
                 DispenseRequest::STATUS_ACCEPTED,
                 DispenseRequest::STATUS_REFUSED,
             ], true), 403);
-
         } elseif ($user->isCoordinator()) {
             abort_if(
                 $dispenseRequest->status === DispenseRequest::STATUS_DRAFT,
                 403
             );
-
         } else {
             abort(403);
         }
 
-        abort_unless(
-            Storage::disk('public')->exists($document->file_path),
-            404
-        );
+        if (Storage::disk('local')->exists($document->file_path)) {
+            return Storage::disk('local')->download($document->file_path);
+        }
+
+        abort_unless(Storage::disk('public')->exists($document->file_path), 404);
 
         return Storage::disk('public')->download($document->file_path);
     }
