@@ -30,20 +30,20 @@ const activeTab = ref<'pending' | 'history'>('pending');
 
 // Demandes en cours
 const pendingRequests = computed(() => {
-    return props.dispenseRequests.filter(request =>
+    return props.dispenseRequests.filter((request) =>
         [
             'submitted',
             'incomplete',
             'awaiting_opinion',
             'awaiting_decision',
-        ].includes(request.status)
+        ].includes(request.status),
     );
 });
 
 // Demandes traitées
 const historyRequests = computed(() => {
-    return props.dispenseRequests.filter(request =>
-        ['accepted', 'refused'].includes(request.status)
+    return props.dispenseRequests.filter((request) =>
+        ['accepted', 'refused'].includes(request.status),
     );
 });
 
@@ -94,7 +94,6 @@ function formatDate(date: string | null) {
     <Head title="Demandes de dispense" />
 
     <div class="mx-auto max-w-6xl space-y-6 p-6">
-
         <!-- En-tête -->
         <div>
             <h1 class="text-2xl font-bold text-gray-900">
@@ -143,7 +142,6 @@ function formatDate(date: string | null) {
 
         <!-- Liste des demandes -->
         <div v-if="displayedRequests.length" class="space-y-3">
-
             <Link
                 v-for="request in displayedRequests"
                 :key="request.id"
@@ -176,7 +174,9 @@ function formatDate(date: string | null) {
                 </div>
 
                 <!-- Date et lien -->
-                <div class="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+                <div
+                    class="flex items-center justify-between gap-4 sm:flex-col sm:items-end"
+                >
                     <p class="text-sm text-gray-500">
                         Soumise le {{ formatDate(request.submitted_at) }}
                     </p>
@@ -186,7 +186,6 @@ function formatDate(date: string | null) {
                     </span>
                 </div>
             </Link>
-
         </div>
 
         <!-- Aucune demande -->
@@ -210,6 +209,5 @@ function formatDate(date: string | null) {
                 }}
             </p>
         </div>
-
     </div>
 </template>

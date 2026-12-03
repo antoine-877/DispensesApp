@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
@@ -53,8 +52,8 @@ function getDocumentType(type: string): string {
 
 // Récupère la précision du type "Autre".
 function getOtherDocumentType(): string {
-    const document = props.dispenseRequest.documents.find(
-        (document) => document.type.startsWith('other:')
+    const document = props.dispenseRequest.documents.find((document) =>
+        document.type.startsWith('other:'),
     );
 
     return document ? document.type.replace('other:', '').trim() : '';
@@ -64,8 +63,8 @@ function getOtherDocumentType(): string {
 const initialDocumentTypes = [
     ...new Set(
         props.dispenseRequest.documents.map((document) =>
-            getDocumentType(document.type)
-        )
+            getDocumentType(document.type),
+        ),
     ),
 ];
 
@@ -80,9 +79,7 @@ const form = useForm({
 });
 
 const selectedSection = computed(() => {
-    return props.sections.find(
-        (section) => section.id === form.section_id
-    );
+    return props.sections.find((section) => section.id === form.section_id);
 });
 
 // Si l'étudiant change de section, on réinitialise le cours choisi.
@@ -93,13 +90,13 @@ watch(
             form.course_id = null;
             form.clearErrors('section_id', 'course_id');
         }
-    }
+    },
 );
 
 // Récupérer les documents existants d'un type.
 function getExistingDocuments(type: string): Document[] {
     return props.dispenseRequest.documents.filter(
-        (document) => getDocumentType(document.type) === type
+        (document) => getDocumentType(document.type) === type,
     );
 }
 
@@ -113,20 +110,17 @@ function toggleDocumentType(type: string) {
     form.clearErrors(
         'document_types',
         `documents_by_type.${type}`,
-        'other_document_type'
+        'other_document_type',
     );
 
     if (!form.document_types.includes(type)) {
         // Si le type est décoché, ses documents existants seront supprimés.
         const documentIds = getExistingDocuments(type).map(
-            (document) => document.id
+            (document) => document.id,
         );
 
         form.delete_document_ids = [
-            ...new Set([
-                ...form.delete_document_ids,
-                ...documentIds,
-            ]),
+            ...new Set([...form.delete_document_ids, ...documentIds]),
         ];
 
         delete form.documents_by_type[type];
@@ -137,11 +131,11 @@ function toggleDocumentType(type: string) {
     } else {
         // Si le type est recoché, on annule la suppression de ses documents.
         const documentIds = getExistingDocuments(type).map(
-            (document) => document.id
+            (document) => document.id,
         );
 
         form.delete_document_ids = form.delete_document_ids.filter(
-            (id) => !documentIds.includes(id)
+            (id) => !documentIds.includes(id),
         );
     }
 }
@@ -150,9 +144,7 @@ function toggleDocumentType(type: string) {
 function handleFiles(type: string, event: Event) {
     const target = event.target as HTMLInputElement;
 
-    form.documents_by_type[type] = target.files
-        ? Array.from(target.files)
-        : [];
+    form.documents_by_type[type] = target.files ? Array.from(target.files) : [];
 
     form.clearErrors(`documents_by_type.${type}`);
 }
@@ -164,28 +156,22 @@ function submit() {
     if (!form.basis) {
         form.setError(
             'basis',
-            'Veuillez sélectionner une base pour votre demande.'
+            'Veuillez sélectionner une base pour votre demande.',
         );
     }
 
     if (!form.section_id) {
-        form.setError(
-            'section_id',
-            'Veuillez sélectionner une section.'
-        );
+        form.setError('section_id', 'Veuillez sélectionner une section.');
     }
 
     if (!form.course_id) {
-        form.setError(
-            'course_id',
-            'Veuillez sélectionner un cours.'
-        );
+        form.setError('course_id', 'Veuillez sélectionner un cours.');
     }
 
     if (form.document_types.length === 0) {
         form.setError(
             'document_types',
-            'Veuillez conserver ou sélectionner au moins un type de document.'
+            'Veuillez conserver ou sélectionner au moins un type de document.',
         );
     }
 
@@ -193,7 +179,7 @@ function submit() {
     // ou un nouveau fichier ajouté.
     for (const type of form.document_types) {
         const existingDocuments = getExistingDocuments(type).filter(
-            (document) => !isDocumentMarkedForDeletion(document.id)
+            (document) => !isDocumentMarkedForDeletion(document.id),
         );
 
         const newFiles = form.documents_by_type[type] ?? [];
@@ -201,7 +187,7 @@ function submit() {
         if (existingDocuments.length === 0 && newFiles.length === 0) {
             form.setError(
                 `documents_by_type.${type}`,
-                'Veuillez conserver un document existant ou ajouter un nouveau fichier.'
+                'Veuillez conserver un document existant ou ajouter un nouveau fichier.',
             );
         }
     }
@@ -212,7 +198,7 @@ function submit() {
     ) {
         form.setError(
             'other_document_type',
-            'Veuillez préciser le type de document.'
+            'Veuillez préciser le type de document.',
         );
     }
 
@@ -230,7 +216,6 @@ function submit() {
     <Head title="Modifier ma demande de dispense" />
 
     <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-
         <!-- EN-TÊTE -->
         <div class="mb-8">
             <Link
@@ -245,12 +230,12 @@ function submit() {
             </h1>
 
             <p class="mt-2 text-sm text-gray-600">
-                Modifie les informations de ta demande et tes documents justificatifs.
+                Modifie les informations de ta demande et tes documents
+                justificatifs.
             </p>
         </div>
 
         <form @submit.prevent="submit" class="space-y-8">
-
             <!-- PARTIE 1 : BASE DE LA DEMANDE -->
             <section
                 class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm"
@@ -304,9 +289,7 @@ function submit() {
                             @change="form.clearErrors('basis')"
                         />
 
-                        <span class="text-sm text-gray-700">
-                            Autre
-                        </span>
+                        <span class="text-sm text-gray-700"> Autre </span>
                     </label>
                 </div>
 
@@ -450,12 +433,17 @@ function submit() {
                         </label>
 
                         <div
-                            v-if="form.document_types.includes(documentType.value)"
-                            class="ml-7 mt-3"
+                            v-if="
+                                form.document_types.includes(documentType.value)
+                            "
+                            class="mt-3 ml-7"
                         >
                             <!-- DOCUMENTS EXISTANTS -->
                             <div
-                                v-if="getExistingDocuments(documentType.value).length"
+                                v-if="
+                                    getExistingDocuments(documentType.value)
+                                        .length
+                                "
                                 class="mb-4 space-y-3"
                             >
                                 <p class="text-sm font-medium text-gray-700">
@@ -463,7 +451,9 @@ function submit() {
                                 </p>
 
                                 <div
-                                    v-for="document in getExistingDocuments(documentType.value)"
+                                    v-for="document in getExistingDocuments(
+                                        documentType.value,
+                                    )"
                                     :key="document.id"
                                     class="flex flex-col gap-2 rounded-md border border-gray-200 p-3 sm:flex-row sm:items-center sm:justify-between"
                                 >
@@ -482,7 +472,9 @@ function submit() {
                                         </p>
                                     </div>
 
-                                    <label class="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-red-600">
+                                    <label
+                                        class="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-red-600"
+                                    >
                                         <input
                                             v-model="form.delete_document_ids"
                                             type="checkbox"
@@ -515,7 +507,9 @@ function submit() {
                                             ? 'border-red-500'
                                             : 'border-gray-300',
                                     ]"
-                                    @input="form.clearErrors('other_document_type')"
+                                    @input="
+                                        form.clearErrors('other_document_type')
+                                    "
                                 />
 
                                 <p
@@ -536,27 +530,44 @@ function submit() {
                                 multiple
                                 :class="[
                                     'block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium hover:file:bg-gray-200',
-                                    form.errors[`documents_by_type.${documentType.value}`]
+                                    form.errors[
+                                        `documents_by_type.${documentType.value}`
+                                    ]
                                         ? 'rounded-md border border-red-500 p-2'
                                         : '',
                                 ]"
-                                @change="handleFiles(documentType.value, $event)"
+                                @change="
+                                    handleFiles(documentType.value, $event)
+                                "
                             />
 
                             <p
-                                v-if="form.errors[`documents_by_type.${documentType.value}`]"
+                                v-if="
+                                    form.errors[
+                                        `documents_by_type.${documentType.value}`
+                                    ]
+                                "
                                 class="mt-2 text-sm text-red-600"
                             >
-                                {{ form.errors[`documents_by_type.${documentType.value}`] }}
+                                {{
+                                    form.errors[
+                                        `documents_by_type.${documentType.value}`
+                                    ]
+                                }}
                             </p>
 
                             <!-- LISTE DES NOUVEAUX FICHIERS -->
                             <ul
-                                v-if="form.documents_by_type[documentType.value]?.length"
+                                v-if="
+                                    form.documents_by_type[documentType.value]
+                                        ?.length
+                                "
                                 class="mt-2 list-inside list-disc text-sm text-gray-600"
                             >
                                 <li
-                                    v-for="file in form.documents_by_type[documentType.value]"
+                                    v-for="file in form.documents_by_type[
+                                        documentType.value
+                                    ]"
                                     :key="file.name"
                                 >
                                     {{ file.name }}
@@ -591,8 +602,8 @@ function submit() {
                 >
                     {{
                         form.processing
-                            ? "Enregistrement en cours..."
-                            : "Enregistrer les modifications"
+                            ? 'Enregistrement en cours...'
+                            : 'Enregistrer les modifications'
                     }}
                 </button>
             </div>

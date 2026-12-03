@@ -37,7 +37,6 @@ class UserFactory extends Factory
         ];
     }
 
-
     /**
      * Indicate that the user is a teacher.
      */

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from "@inertiajs/vue3";
+import { Head, Link } from '@inertiajs/vue3';
 
 interface Student {
     id: number;
@@ -40,65 +40,65 @@ const props = defineProps<{
 
 // L'étudiant peut modifier sa demande
 // uniquement dans ces trois statuts.
-const canEdit = ["draft", "submitted", "incomplete"].includes(
+const canEdit = ['draft', 'submitted', 'incomplete'].includes(
     props.dispenseRequest.status,
 );
 
 // Traduction des statuts
 const statusLabels: Record<string, string> = {
-    draft: "Brouillon",
-    submitted: "Envoyée",
-    incomplete: "Incomplète",
-    awaiting_opinion: "En attente des avis des professeurs",
-    awaiting_decision: "En attente de la décision finale",
-    accepted: "Acceptée",
-    refused: "Refusée",
+    draft: 'Brouillon',
+    submitted: 'Envoyée',
+    incomplete: 'Incomplète',
+    awaiting_opinion: 'En attente des avis des professeurs',
+    awaiting_decision: 'En attente de la décision finale',
+    accepted: 'Acceptée',
+    refused: 'Refusée',
 };
 
 // Couleurs des statuts
 const statusClasses: Record<string, string> = {
-    draft: "bg-gray-100 text-gray-700",
-    submitted: "bg-blue-100 text-blue-700",
-    incomplete: "bg-orange-100 text-orange-700",
-    awaiting_opinion: "bg-purple-100 text-purple-700",
-    awaiting_decision: "bg-yellow-100 text-yellow-700",
-    accepted: "bg-green-100 text-green-700",
-    refused: "bg-red-100 text-red-700",
+    draft: 'bg-gray-100 text-gray-700',
+    submitted: 'bg-blue-100 text-blue-700',
+    incomplete: 'bg-orange-100 text-orange-700',
+    awaiting_opinion: 'bg-purple-100 text-purple-700',
+    awaiting_decision: 'bg-yellow-100 text-yellow-700',
+    accepted: 'bg-green-100 text-green-700',
+    refused: 'bg-red-100 text-red-700',
 };
 
 // Traduction du motif de la demande
 const basisLabels: Record<string, string> = {
-    formation: "Formation",
-    experience: "Expérience professionnelle",
-    autre: "Autre",
+    formation: 'Formation',
+    experience: 'Expérience professionnelle',
+    autre: 'Autre',
 };
 
 // Traduction des types de documents
 const documentLabels: Record<string, string> = {
-    diploma: "Diplôme",
-    success_certificate: "Attestation de réussite",
-    transcript: "Relevé de notes",
-    course_description: "Description du cours",
-    table_of_contents: "Table des matières",
-    cv: "CV",
-    job_description: "Description de fonction",
+    diploma: 'Diplôme',
+    success_certificate: 'Attestation de réussite',
+    transcript: 'Relevé de notes',
+    course_description: 'Description du cours',
+    table_of_contents: 'Table des matières',
+    cv: 'CV',
+    job_description: 'Description de fonction',
 };
 
 function formatDate(date: string | null): string {
     if (!date) {
-        return "Non disponible";
+        return 'Non disponible';
     }
 
-    return new Date(date).toLocaleDateString("fr-BE", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
+    return new Date(date).toLocaleDateString('fr-BE', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
     });
 }
 
 function getDocumentLabel(type: string): string {
-    if (type.startsWith("other:")) {
-        return type.replace("other:", "Autre :").trim();
+    if (type.startsWith('other:')) {
+        return type.replace('other:', 'Autre :').trim();
     }
 
     return documentLabels[type] ?? type;
@@ -222,7 +222,7 @@ function getDocumentLabel(type: string): string {
                 Demande incomplète
             </h2>
 
-            <p class="whitespace-pre-line text-sm text-orange-800">
+            <p class="text-sm whitespace-pre-line text-orange-800">
                 {{ dispenseRequest.incomplete_reason }}
             </p>
         </div>
@@ -272,7 +272,7 @@ function getDocumentLabel(type: string): string {
                 Remarques de la coordinatrice
             </h2>
 
-            <p class="whitespace-pre-line text-sm text-gray-700">
+            <p class="text-sm whitespace-pre-line text-gray-700">
                 {{ dispenseRequest.decision_reason }}
             </p>
         </div>

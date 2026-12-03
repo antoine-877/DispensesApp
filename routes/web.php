@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
 
-
 // ==================================================
 // AUTHENTIFICATION ET REDIRECTION
 // ==================================================
@@ -49,7 +48,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 require __DIR__.'/settings.php';
 
-
 // ==================================================
 // GESTION DES UTILISATEURS
 // ==================================================
@@ -57,7 +55,6 @@ require __DIR__.'/settings.php';
 Route::resource('users', UserController::class)
     ->except(['destroy'])
     ->middleware(['auth', 'verified']);
-
 
 // ==================================================
 // GESTION DES SECTIONS
@@ -67,7 +64,6 @@ Route::resource('sections', SectionController::class)
     ->except(['destroy'])
     ->middleware(['auth', 'verified']);
 
-
 // ==================================================
 // GESTION DES COURS
 // ==================================================
@@ -75,7 +71,6 @@ Route::resource('sections', SectionController::class)
 Route::resource('courses', CourseController::class)
     ->except(['destroy'])
     ->middleware(['auth', 'verified']);
-
 
 // ==================================================
 // DEMANDES DE DISPENSE
@@ -94,7 +89,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Modification d'une demande
     Route::put('/dispense-requests/{dispenseRequest}', [DispenseRequestController::class, 'update'])
         ->name('dispense-requests.update');
-
 
     // --------------------------------------------------
     // ÉTUDIANT
@@ -115,7 +109,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('dispense-requests.edit');
     });
 
-
     // --------------------------------------------------
     // PROFESSEUR
     // --------------------------------------------------
@@ -129,7 +122,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('dispense-requests.show');
     });
 
-
     // --------------------------------------------------
     // COORDINATRICE
     // --------------------------------------------------
@@ -142,7 +134,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/dispense-requests/{dispenseRequest}', [DispenseRequestController::class, 'show'])
             ->name('dispense-requests.show');
     });
-
 
     // --------------------------------------------------
     // ACTIONS SUR LES DEMANDES
@@ -164,7 +155,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         [DispenseRequestController::class, 'decide'])
         ->name('dispense-requests.decide');
 
-
     // --------------------------------------------------
     // AVIS DU PROFESSEUR
     // --------------------------------------------------
@@ -172,7 +162,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/dispense-request-opinions/{opinion}',
         [DispenseRequestOpinionController::class, 'update'])
         ->name('dispense-request-opinions.update');
-
 
     // --------------------------------------------------
     // DOCUMENTS
