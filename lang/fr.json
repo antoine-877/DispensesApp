@@ -273,5 +273,13 @@
     "Yes": "Oui",
     "You are receiving this email because we received a password reset request for your account.": "Vous recevez cet e-mail car nous avons reçu une demande de réinitialisation de mot de passe pour votre compte.",
     "You left the team \":name\"": "You left the team \":name\"",
-    "You've been invited to join :teamName": "You've been invited to join :teamName"
+    "You've been invited to join :teamName": "You've been invited to join :teamName",
+    "The selected basis is invalid.": "Veuillez sélectionner une base pour votre demande.",
+    "Please select a section.": "Veuillez sélectionner une section.",
+    "Please select a course.": "Veuillez sélectionner un cours.",
+    "Please select at least one document type.": "Veuillez sélectionner au moins un type de document.",
+    "Please upload at least one file for each selected document type.": "Veuillez ajouter au moins un fichier pour chaque type de document sélectionné.",
+    "Please specify the other document type.": "Veuillez préciser le type de document choisi dans « Autre ».",
+    "Please correct the errors below.": "Veuillez corriger les erreurs indiquées ci-dessous.",
+    "This field is required.": "Ce champ est obligatoire."
 }

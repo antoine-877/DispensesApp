@@ -59,9 +59,7 @@ class DispenseRequestOpinionController extends Controller
             }
         });
 
-        return redirect()->route(
-            'dispense-requests.show',
-            $opinion->dispense_request_id
-        );
+        return redirect('/teacher/dispense-requests/'.$opinion->dispense_request_id)
+            ->with('success', 'Votre avis a bien été transmis. La demande a été traitée.');
     }
 }

@@ -134,7 +134,7 @@ class DispenseScenarioSeeder extends Seeder
     {
         // faux fichier texte, juste pour les tests
         $path = "dispenses/demo/{$name}.txt";
-        Storage::disk('local')->put($path, "Document fictif : {$name}");
+        Storage::disk('public')->put($path, "Document fictif : {$name}");
 
         $document = Document::firstOrNew([
             'dispense_request_id' => $request->id,

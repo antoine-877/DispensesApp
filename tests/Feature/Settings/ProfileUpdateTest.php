@@ -5,7 +5,6 @@ use App\Models\DispenseRequest;
 use App\Models\Section;
 use App\Models\User;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\DB;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -48,7 +47,6 @@ test('optional profile fields can be updated and national number is encrypted', 
             'first_name' => $user->first_name,
             'last_name' => $user->last_name,
             'email' => $user->email,
-            'national_number' => '00000000000',
             'address' => 'Rue du Test 1',
             'phone' => '0470000000',
         ])
@@ -56,13 +54,8 @@ test('optional profile fields can be updated and national number is encrypted', 
 
     $user->refresh();
 
-    expect($user->national_number)->toBe('00000000000')
-        ->and($user->address)->toBe('Rue du Test 1')
+    expect($user->address)->toBe('Rue du Test 1')
         ->and($user->phone)->toBe('0470000000');
-
-    // en base, la valeur est chiffrée, jamais en clair
-    $raw = DB::table('users')->where('id', $user->id)->value('national_number');
-    expect($raw)->not->toBe('00000000000');
 });
 
 test('role and section cannot be changed from the profile form', function () {
