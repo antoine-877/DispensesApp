@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, router, useForm } from "@inertiajs/vue3";
-import { ref } from "vue";
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 type Section = {
     id: number;
@@ -47,7 +47,7 @@ const selectedRole = ref(props.filters.role);
 
 function applyFilters() {
     router.get(
-        "/coordinator/users",
+        '/coordinator/users',
         {
             search: search.value,
             role: selectedRole.value,
@@ -60,8 +60,8 @@ function applyFilters() {
 }
 
 function resetFilters() {
-    search.value = "";
-    selectedRole.value = "";
+    search.value = '';
+    selectedRole.value = '';
 
     applyFilters();
 }
@@ -70,13 +70,13 @@ function resetFilters() {
 const editingUser = ref<User | null>(null);
 
 const form = useForm({
-    first_name: "",
-    last_name: "",
-    email: "",
-    role: "student",
+    first_name: '',
+    last_name: '',
+    email: '',
+    role: 'student',
     section_id: null as number | null,
-    address: "",
-    phone: "",
+    address: '',
+    phone: '',
 });
 
 function openEdit(user: User) {
@@ -87,8 +87,8 @@ function openEdit(user: User) {
     form.email = user.email;
     form.role = user.role;
     form.section_id = user.section?.id ?? null;
-    form.address = user.address ?? "";
-    form.phone = user.phone ?? "";
+    form.address = user.address ?? '';
+    form.phone = user.phone ?? '';
 
     form.clearErrors();
 }
@@ -121,17 +121,17 @@ function goToPage(url: string | null) {
 // Rôles
 function roleLabel(role: string) {
     const labels: Record<string, string> = {
-        student: "Étudiant",
-        teacher: "Professeur",
-        coordinator: "Coordinatrice",
-        admin: "Administrateur",
+        student: 'Étudiant',
+        teacher: 'Professeur',
+        coordinator: 'Coordinatrice',
+        admin: 'Administrateur',
     };
 
     return labels[role] ?? role;
 }
 
 function isProtectedRole(role: string) {
-    return role === "admin" || role === "coordinator";
+    return role === 'admin' || role === 'coordinator';
 }
 </script>
 
@@ -223,7 +223,7 @@ function isProtectedRole(role: string) {
                             :key="user.id"
                             class="hover:bg-muted/30"
                         >
-                            <td class="whitespace-nowrap px-4 py-3 font-medium">
+                            <td class="px-4 py-3 font-medium whitespace-nowrap">
                                 {{ user.first_name }} {{ user.last_name }}
                             </td>
 
@@ -232,11 +232,11 @@ function isProtectedRole(role: string) {
                             </td>
 
                             <td class="px-4 py-3">
-                                {{ user.phone || "—" }}
+                                {{ user.phone || '—' }}
                             </td>
 
                             <td class="px-4 py-3">
-                                {{ user.section?.name || "—" }}
+                                {{ user.section?.name || '—' }}
                             </td>
 
                             <td class="px-4 py-3">
@@ -257,7 +257,7 @@ function isProtectedRole(role: string) {
                                 </span>
                             </td>
 
-                            <td class="whitespace-nowrap px-4 py-3 text-right">
+                            <td class="px-4 py-3 text-right whitespace-nowrap">
                                 <button
                                     v-if="!isProtectedRole(user.role)"
                                     type="button"
@@ -473,8 +473,8 @@ function isProtectedRole(role: string) {
                     >
                         {{
                             form.processing
-                                ? "Enregistrement..."
-                                : "Enregistrer"
+                                ? 'Enregistrement...'
+                                : 'Enregistrer'
                         }}
                     </button>
                 </div>

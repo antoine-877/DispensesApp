@@ -16,7 +16,8 @@ import { request } from '@/routes/password';
 defineOptions({
     layout: {
         title: 'Connexion à votre compte',
-        description: 'Saisissez votre adresse e-mail et votre mot de passe pour vous connecter.',
+        description:
+            'Saisissez votre adresse e-mail et votre mot de passe pour vous connecter.',
     },
 });
 
@@ -102,7 +103,9 @@ defineProps<{
 
         <div class="text-center text-sm text-muted-foreground">
             Vous n'avez pas encore de compte ?
-            <TextLink :href="register()" :tabindex="5">Créer un compte</TextLink>
+            <TextLink :href="register()" :tabindex="5"
+                >Créer un compte</TextLink
+            >
         </div>
     </Form>
 </template>
