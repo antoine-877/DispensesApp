@@ -141,6 +141,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('dispense-requests.show');
     });
 
+// ==================================================
+// GESTION DES UTILISATEURS - ADMINISTRATEUR
+// ==================================================
+
+Route::middleware(['auth', 'verified'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/users', [UserController::class, 'adminIndex'])
+            ->name('users.index');
+
+        Route::put('/users/{user}/role', [UserController::class, 'adminUpdateRole'])
+            ->name('users.update-role');
+    });
+
+
     // --------------------------------------------------
     // ACTIONS SUR LES DEMANDES
     // --------------------------------------------------
