@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import AppFooter from '@/components/AppFooter.vue'
+import AppFooter from '@/components/AppFooter.vue';
 import AppHeader from '@/components/AppHeader.vue';
-import type { BreadcrumbItem } from "@/types";
+import type { BreadcrumbItem } from '@/types';
 
 type Props = {
     breadcrumbs?: BreadcrumbItem[];
@@ -13,8 +13,8 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-    <div class="min-h-screen flex flex-col">
-        <AppHeader/>
+    <div class="flex min-h-screen flex-col">
+        <AppHeader />
 
         <main class="flex-1">
             <slot />
