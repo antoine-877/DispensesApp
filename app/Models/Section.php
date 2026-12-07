@@ -16,10 +16,13 @@ class Section extends Model
         return $this->hasMany(User::class);
     }
 
-    /** @return BelongsToMany<Course, $this> */
     public function courses(): BelongsToMany
     {
-        return $this->belongsToMany(Course::class, 'course_sections')
-            ->withTimestamps();
+        return $this->belongsToMany(
+            Course::class,
+            'course_sections',
+            'section_id',
+            'course_id'
+        )->withTimestamps();
     }
 }
