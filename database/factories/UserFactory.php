@@ -60,6 +60,7 @@ class UserFactory extends Factory
             'phone' => null,
         ]);
     }
+    
 
     /**
      * Indicate that the model's email address should be unverified.
