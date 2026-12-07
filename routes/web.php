@@ -46,15 +46,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('user.redirect');
 });
 
-require __DIR__.'/settings.php';
-
 // ==================================================
 // GESTION DES UTILISATEURS
 // ==================================================
 
-Route::resource('users', UserController::class)
-    ->except(['destroy'])
-    ->middleware(['auth', 'verified']);
+Route::middleware(['auth', 'verified'])
+    ->prefix('coordinator')
+    ->name('coordinator.')
+    ->group(function () {
+
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('users.index');
+
+        Route::put('/users/{user}', [UserController::class, 'update'])
+            ->name('users.update');
+    });
+
+require __DIR__.'/settings.php';
 
 // ==================================================
 // GESTION DES SECTIONS
@@ -82,11 +90,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // ROUTES COMMUNES
     // --------------------------------------------------
 
-    // Création d'une demande
     Route::post('/dispense-requests', [DispenseRequestController::class, 'store'])
         ->name('dispense-requests.store');
 
-    // Modification d'une demande
     Route::put('/dispense-requests/{dispenseRequest}', [DispenseRequestController::class, 'update'])
         ->name('dispense-requests.update');
 
@@ -178,5 +184,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/documents/{document}',
         [DocumentController::class, 'destroy'])
         ->name('documents.destroy');
-
 });
