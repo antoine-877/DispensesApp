@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import AppSidebarLayout from '@/layouts/app/AppSidebarLayout.vue';
+import AppFooter from '@/components/AppFooter.vue';
+import AppHeader from '@/components/AppHeader.vue';
 import type { BreadcrumbItem } from '@/types';
 
 type Props = {
@@ -12,7 +13,13 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-    <AppSidebarLayout :breadcrumbs="breadcrumbs">
-        <slot />
-    </AppSidebarLayout>
+    <div class="flex min-h-screen flex-col">
+        <AppHeader />
+
+        <main class="flex-1">
+            <slot />
+        </main>
+
+        <AppFooter />
+    </div>
 </template>
