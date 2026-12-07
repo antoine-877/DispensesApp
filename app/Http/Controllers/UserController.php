@@ -16,16 +16,48 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): Response
+    public function index(Request $request): Response
     {
         abort_unless(auth()->user()?->isCoordinator(), 403);
 
-        $users = User::whereIn('role', ['student', 'teacher'])
-            ->orderBy('last_name')
-            ->get(['id', 'first_name', 'last_name', 'email', 'role']);
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'role' => [
+                'nullable',
+                Rule::in(['student', 'teacher', 'coordinator', 'admin']),
+            ],
+        ]);
 
-        return Inertia::render('Users/Index', [
+        $query = User::query()
+            ->with('section:id,name')
+            ->where('id', '!=', auth()->id())
+            ->orderBy('last_name')
+            ->orderBy('first_name');
+
+        // Recherche par prénom ou nom
+        if (! empty($validated['search'])) {
+            $search = $validated['search'];
+
+            $query->where(function ($query) use ($search) {
+                $query->where('first_name', 'like', "%{$search}%")
+                    ->orWhere('last_name', 'like', "%{$search}%");
+            });
+        }
+
+        // Filtre par rôle
+        if (! empty($validated['role'])) {
+            $query->where('role', $validated['role']);
+        }
+
+        $users = $query->paginate(10)->withQueryString();
+
+        return Inertia::render('Coordinator/UserList/Index', [
             'users' => $users,
+            'filters' => [
+                'search' => $validated['search'] ?? '',
+                'role' => $validated['role'] ?? '',
+                'sections' => Section::orderBy('name')->get(['id', 'name']),
+            ],
         ]);
     }
 
@@ -130,6 +162,10 @@ class UserController extends Controller
     {
         abort_unless(auth()->user()?->isCoordinator(), 403);
 
+        // Empêcher la modification de son propre compte
+        abort_unless($user->id !== auth()->id(), 403);
+
+        // Seuls les étudiants et professeurs peuvent être modifiés
         abort_unless($user->isStudent() || $user->isTeacher(), 404);
 
         $validated = $request->validate([
@@ -141,35 +177,68 @@ class UserController extends Controller
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
+            'role' => ['required', Rule::in(['student', 'teacher', 'coordinator'])],
             'section_id' => [
                 'nullable',
-                Rule::requiredIf($user->isStudent()),
+                'required_if:role,student',
                 'exists:sections,id',
             ],
             'address' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
+            'section_id' => [
+                'nullable',
+                'exists:sections,id',
+            ],
         ]);
 
-        $user->fill(Arr::except($validated, ['section_id']));
+        $user->fill(Arr::except($validated, ['section_id', 'role']));
 
-        $user->section_id = $user->isStudent()
-            ? $validated['section_id']
-            : null;
+        // Mise à jour du rôle
+        $user->role = $validated['role'];
 
+        // Si l'adresse e-mail change, elle doit être vérifiée à nouveau
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
         }
 
         $user->save();
 
-        return redirect()->route('users.index');
+        return redirect()->route('coordinator.users.index')
+            ->with('success', 'Utilisateur modifié avec succès.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    // public function destroy(string $id)
-    // {
-    //     //
-    // }
+    public function adminIndex(): Response
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
+        $users = User::query()
+            ->with('section:id,name')
+            ->orderBy('last_name')
+            ->orderBy('first_name')
+            ->paginate(10);
+
+        return Inertia::render('Admin/UserList/Index', [
+            'users' => $users,
+            'authUserId' => auth()->id(),
+        ]);
+    }
+
+    public function adminUpdateRole(Request $request, User $user): RedirectResponse
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
+        // Empêcher l'administrateur de modifier son propre rôle
+        abort_unless($user->id !== auth()->id(), 403);
+
+        $validated = $request->validate([
+            'role' => ['required', Rule::in(['coordinator', 'admin'])],
+        ]);
+
+        $user->role = $validated['role'];
+        $user->section_id = null;
+        $user->save();
+
+        return redirect()->route('admin.users.index')
+            ->with('success', 'Rôle attribué avec succès.');
+    }
 }

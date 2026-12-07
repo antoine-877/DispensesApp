@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\CourseController;
@@ -41,20 +40,31 @@ Route::middleware(['auth', 'verified'])->group(function () {
         if ($user->isCoordinator()) {
             return redirect('/coordinator/dispense-requests');
         }
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.users.index');
+        }
 
         abort(403);
     })->name('user.redirect');
 });
 
-require __DIR__.'/settings.php';
-
 // ==================================================
 // GESTION DES UTILISATEURS
 // ==================================================
 
-Route::resource('users', UserController::class)
-    ->except(['destroy'])
-    ->middleware(['auth', 'verified']);
+Route::middleware(['auth', 'verified'])
+    ->prefix('coordinator')
+    ->name('coordinator.')
+    ->group(function () {
+
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('users.index');
+
+        Route::put('/users/{user}', [UserController::class, 'update'])
+            ->name('users.update');
+    });
+
+require __DIR__.'/settings.php';
 
 // ==================================================
 // GESTION DES SECTIONS
@@ -82,11 +92,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // ROUTES COMMUNES
     // --------------------------------------------------
 
-    // Création d'une demande
     Route::post('/dispense-requests', [DispenseRequestController::class, 'store'])
         ->name('dispense-requests.store');
 
-    // Modification d'une demande
     Route::put('/dispense-requests/{dispenseRequest}', [DispenseRequestController::class, 'update'])
         ->name('dispense-requests.update');
 
@@ -135,6 +143,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('dispense-requests.show');
     });
 
+    // ==================================================
+    // GESTION DES UTILISATEURS - ADMINISTRATEUR
+    // ==================================================
+
+    Route::middleware(['auth', 'verified'])
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
+
+            Route::get('/users', [UserController::class, 'adminIndex'])
+                ->name('users.index');
+
+            Route::put('/users/{user}/role', [UserController::class, 'adminUpdateRole'])
+                ->name('users.update-role');
+        });
+
     // --------------------------------------------------
     // ACTIONS SUR LES DEMANDES
     // --------------------------------------------------
@@ -178,5 +202,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/documents/{document}',
         [DocumentController::class, 'destroy'])
         ->name('documents.destroy');
-
 });
