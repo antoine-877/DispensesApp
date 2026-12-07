@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 
@@ -65,11 +64,15 @@ function updateRole(user: User, role: 'coordinator' | 'admin') {
         return;
     }
 
-    router.put(`/admin/users/${user.id}/role`, {
-        role: role,
-    }, {
-        preserveScroll: true,
-    });
+    router.put(
+        `/admin/users/${user.id}/role`,
+        {
+            role: role,
+        },
+        {
+            preserveScroll: true,
+        },
+    );
 }
 </script>
 
@@ -90,9 +93,7 @@ function updateRole(user: User, role: 'coordinator' | 'admin') {
         <div class="rounded-xl border bg-card">
             <div class="flex items-center justify-between border-b p-4">
                 <div>
-                    <h2 class="font-semibold">
-                        Liste des utilisateurs
-                    </h2>
+                    <h2 class="font-semibold">Liste des utilisateurs</h2>
 
                     <p class="text-sm text-muted-foreground">
                         {{ users.total }} utilisateur(s)
@@ -141,10 +142,14 @@ function updateRole(user: User, role: 'coordinator' | 'admin') {
                                 <span
                                     class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium"
                                     :class="{
-                                        'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300': user.role === 'student',
-                                        'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300': user.role === 'teacher',
-                                        'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300': user.role === 'coordinator',
-                                        'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300': user.role === 'admin',
+                                        'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300':
+                                            user.role === 'student',
+                                        'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300':
+                                            user.role === 'teacher',
+                                        'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300':
+                                            user.role === 'coordinator',
+                                        'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300':
+                                            user.role === 'admin',
                                     }"
                                 >
                                     {{ roleLabel(user.role) }}
@@ -214,9 +219,12 @@ function updateRole(user: User, role: 'coordinator' | 'admin') {
                             'bg-primary text-primary-foreground': link.active,
                             'hover:bg-muted': !link.active && link.url,
                         }"
-                        @click="link.url && router.visit(link.url, {
-                            preserveScroll: true,
-                        })"
+                        @click="
+                            link.url &&
+                            router.visit(link.url, {
+                                preserveScroll: true,
+                            })
+                        "
                         v-html="link.label"
                     />
                 </div>

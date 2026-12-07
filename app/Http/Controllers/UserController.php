@@ -207,40 +207,38 @@ class UserController extends Controller
             ->with('success', 'Utilisateur modifié avec succès.');
     }
 
+    public function adminIndex(): Response
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
 
-public function adminIndex(): Response
-{
-    abort_unless(auth()->user()?->isAdmin(), 403);
+        $users = User::query()
+            ->with('section:id,name')
+            ->orderBy('last_name')
+            ->orderBy('first_name')
+            ->paginate(10);
 
-    $users = User::query()
-        ->with('section:id,name')
-        ->orderBy('last_name')
-        ->orderBy('first_name')
-        ->paginate(10);
+        return Inertia::render('Admin/UserList/Index', [
+            'users' => $users,
+            'authUserId' => auth()->id(),
+        ]);
+    }
 
-    return Inertia::render('Admin/UserList/Index', [
-        'users' => $users,
-        'authUserId' => auth()->id(),
-    ]);
-}
+    public function adminUpdateRole(Request $request, User $user): RedirectResponse
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
 
-public function adminUpdateRole(Request $request, User $user): RedirectResponse
-{
-    abort_unless(auth()->user()?->isAdmin(), 403);
+        // Empêcher l'administrateur de modifier son propre rôle
+        abort_unless($user->id !== auth()->id(), 403);
 
-    // Empêcher l'administrateur de modifier son propre rôle
-    abort_unless($user->id !== auth()->id(), 403);
+        $validated = $request->validate([
+            'role' => ['required', Rule::in(['coordinator', 'admin'])],
+        ]);
 
-    $validated = $request->validate([
-        'role' => ['required', Rule::in(['coordinator', 'admin'])],
-    ]);
+        $user->role = $validated['role'];
+        $user->section_id = null;
+        $user->save();
 
-    $user->role = $validated['role'];
-    $user->section_id = null;
-    $user->save();
-
-    return redirect()->route('admin.users.index')
-        ->with('success', 'Rôle attribué avec succès.');
-}
-
+        return redirect()->route('admin.users.index')
+            ->with('success', 'Rôle attribué avec succès.');
+    }
 }
