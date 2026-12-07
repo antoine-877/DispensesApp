@@ -40,9 +40,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         if ($user->isCoordinator()) {
             return redirect('/coordinator/dispense-requests');
         }
-            if ($user->isAdmin()) {
-        return redirect()->route('admin.users.index');
-    }
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.users.index');
+        }
 
         abort(403);
     })->name('user.redirect');
