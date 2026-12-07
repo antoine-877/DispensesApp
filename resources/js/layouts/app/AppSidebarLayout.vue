@@ -30,7 +30,7 @@ withDefaults(defineProps<Props>(), {
                 <slot />
             </main>
 
-            <AppFooter />
+            
         </AppContent>
 
         <Toaster />
