@@ -126,4 +126,8 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->role === 'coordinator';
     }
+    public function isAdmin(): bool
+{
+    return $this->role === 'admin';
+}
 }
