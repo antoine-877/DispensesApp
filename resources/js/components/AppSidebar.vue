@@ -43,11 +43,11 @@ const footerNavItems: NavItem[] = [
         <SidebarHeader>
             <SidebarMenu>
                 <SidebarMenuItem>
-                   <SidebarMenuButton size="lg" as-child>
-    <Link href="/" aria-label="Retour à l'accueil">
-        <AppLogo />
-    </Link>
-</SidebarMenuButton>
+                    <SidebarMenuButton size="lg" as-child>
+                        <Link href="/" aria-label="Retour à l'accueil">
+                            <AppLogo />
+                        </Link>
+                    </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarMenu>
         </SidebarHeader>
