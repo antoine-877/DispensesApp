@@ -96,7 +96,6 @@ test('a student can upload a document to an editable request', function ($status
     expect($document->type)->toBe('transcript');
 
     Storage::disk('local')->assertExists($document->file_path);
-
 })->with([
     'draft',
     'incomplete',
@@ -167,7 +166,6 @@ test('an authorized user can download a document', function ($actor) {
     $this->actingAs($this->{$actor})
         ->get(route('documents.download', $document))
         ->assertDownload();
-
 })->with([
     'student',
     'teacher',
@@ -193,7 +191,6 @@ test('an unauthorized user cannot download a document', function ($actor) {
     $this->actingAs($this->{$actor})
         ->get(route('documents.download', $document))
         ->assertForbidden();
-
 })->with([
     'otherStudent',
     'otherTeacher',
