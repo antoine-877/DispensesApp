@@ -12,15 +12,15 @@ import type { NavItem } from '@/types';
 
 const sidebarNavItems: NavItem[] = [
     {
-        title: 'Profile',
+        title: 'Profil',
         href: editProfile(),
     },
     {
-        title: 'Security',
+        title: 'Securité',
         href: editSecurity(),
     },
     {
-        title: 'Appearance',
+        title: 'Apparance',
         href: editAppearance(),
     },
 ];
