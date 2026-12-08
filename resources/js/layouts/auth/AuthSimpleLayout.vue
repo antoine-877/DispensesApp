@@ -11,21 +11,13 @@ defineProps<{
 
 <template>
     <div
-        class="app-theme flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 text-foreground md:p-10"
-    >
+        class="app-theme flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 text-foreground md:p-10">
         <div class="w-full max-w-sm">
             <div class="flex flex-col gap-8">
                 <div class="flex flex-col items-center gap-4">
-                    <Link
-                        :href="home()"
-                        class="flex flex-col items-center gap-2 font-medium"
-                    >
-                        <div
-                            class="mb-1 flex h-12 w-12 items-center justify-center rounded-md"
-                        >
-                            <AppLogoIcon
-                                class="size-12 fill-current text-foreground dark:text-white"
-                            />
+                    <Link :href="home()" class="flex flex-col items-center gap-2 font-medium">
+                        <div class="mb-1 flex h-12 w-12 items-center justify-center rounded-md">
+                            <AppLogoIcon class="size-12 fill-current text-foreground dark:text-white" />
                         </div>
                         <span class="sr-only">{{ title }}</span>
                     </Link>

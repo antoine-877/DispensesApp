@@ -26,6 +26,7 @@ defineProps<{
 </script>
 
 <template>
+
     <Head title="Gestion des cours" />
 
     <main class="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -34,10 +35,8 @@ defineProps<{
                 <p class="text-sm font-medium text-muted-foreground">Administration</p>
                 <h1 class="mt-1 text-2xl font-semibold">Cours</h1>
             </div>
-            <Link
-                href="/courses/create"
-                class="inline-flex min-h-10 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-            >
+            <Link href="/courses/create"
+                class="inline-flex min-h-10 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">
                 Créer un cours
             </Link>
         </header>
@@ -57,10 +56,11 @@ defineProps<{
                         <td class="px-4 py-3 font-medium">{{ course.name }}</td>
                         <td class="px-4 py-3">{{ course.session_count }}</td>
                         <td class="px-4 py-3">
-                            {{ course.teachers.map((teacher) => `${teacher.first_name} ${teacher.last_name}`).join(', ') || 'Aucun' }}
+                            {{course.teachers.map((teacher) => `${teacher.first_name} ${teacher.last_name}`).join(', ')
+                            || 'Aucun' }}
                         </td>
                         <td class="px-4 py-3">
-                            {{ course.sections.map((section) => section.name).join(', ') || 'Aucune' }}
+                            {{course.sections.map((section) => section.name).join(', ') || 'Aucune'}}
                         </td>
                     </tr>
                     <tr v-if="courses.length === 0">

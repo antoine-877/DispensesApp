@@ -13,6 +13,7 @@ defineProps<{
 </script>
 
 <template>
+
     <Head title="Gestion des sections" />
 
     <main class="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -21,10 +22,8 @@ defineProps<{
                 <p class="text-sm font-medium text-muted-foreground">Administration</p>
                 <h1 class="mt-1 text-2xl font-semibold">Sections</h1>
             </div>
-            <Link
-                href="/sections/create"
-                class="inline-flex min-h-10 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-            >
+            <Link href="/sections/create"
+                class="inline-flex min-h-10 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">
                 Créer une section
             </Link>
         </header>

@@ -55,6 +55,7 @@ function submit() {
 </script>
 
 <template>
+
     <Head title="Créer un cours" />
 
     <main class="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -68,29 +69,29 @@ function submit() {
         <form @submit.prevent="submit" class="space-y-6 rounded-lg border border-border bg-background p-6">
             <div class="space-y-2">
                 <label for="name" class="text-sm font-medium">Nom du cours</label>
-                <input id="name" v-model="form.name" required maxlength="255" class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                <input id="name" v-model="form.name" required maxlength="255"
+                    class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
                 <p v-if="form.errors.name" class="text-sm text-destructive">{{ form.errors.name }}</p>
             </div>
 
             <div class="space-y-2">
                 <label for="session_count" class="text-sm font-medium">Nombre de séances</label>
-                <input id="session_count" v-model.number="form.session_count" type="number" min="1" required class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                <input id="session_count" v-model.number="form.session_count" type="number" min="1" required
+                    class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
                 <p v-if="form.errors.session_count" class="text-sm text-destructive">{{ form.errors.session_count }}</p>
             </div>
 
             <fieldset class="space-y-3">
                 <legend class="text-sm font-medium">Professeurs</legend>
-                <input
-                    v-model="teacherSearch"
-                    type="search"
-                    aria-label="Rechercher un professeur"
+                <input v-model="teacherSearch" type="search" aria-label="Rechercher un professeur"
                     placeholder="Rechercher un professeur…"
-                    class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                />
+                    class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
                 <p v-if="teachers.length === 0" class="text-sm text-muted-foreground">Aucun professeur disponible.</p>
-                <p v-else-if="filteredTeachers.length === 0" class="text-sm text-muted-foreground">Aucun professeur ne correspond à la recherche.</p>
+                <p v-else-if="filteredTeachers.length === 0" class="text-sm text-muted-foreground">Aucun professeur ne
+                    correspond à la recherche.</p>
                 <label v-for="teacher in filteredTeachers" :key="teacher.id" class="flex items-center gap-3 text-sm">
-                    <input v-model="form.teacher_ids" type="checkbox" :value="teacher.id" class="size-4 rounded border-input accent-primary" />
+                    <input v-model="form.teacher_ids" type="checkbox" :value="teacher.id"
+                        class="size-4 rounded border-input accent-primary" />
                     {{ teacher.first_name }} {{ teacher.last_name }}
                 </label>
                 <p v-if="form.errors.teacher_ids" class="text-sm text-destructive">{{ form.errors.teacher_ids }}</p>
@@ -98,27 +99,29 @@ function submit() {
 
             <fieldset class="space-y-3">
                 <legend class="text-sm font-medium">Sections concernées</legend>
-                <input
-                    v-model="sectionSearch"
-                    type="search"
-                    aria-label="Rechercher une section"
+                <input v-model="sectionSearch" type="search" aria-label="Rechercher une section"
                     placeholder="Rechercher une section…"
-                    class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                />
-                <p v-if="sections.length === 0" class="text-sm text-muted-foreground">Créez d’abord une section pour pouvoir l’associer au cours.</p>
-                <p v-else-if="filteredSections.length === 0" class="text-sm text-muted-foreground">Aucune section ne correspond à la recherche.</p>
+                    class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                <p v-if="sections.length === 0" class="text-sm text-muted-foreground">Créez d’abord une section pour
+                    pouvoir l’associer au cours.</p>
+                <p v-else-if="filteredSections.length === 0" class="text-sm text-muted-foreground">Aucune section ne
+                    correspond à la recherche.</p>
                 <label v-for="section in filteredSections" :key="section.id" class="flex items-center gap-3 text-sm">
-                    <input v-model="form.section_ids" type="checkbox" :value="section.id" class="size-4 rounded border-input accent-primary" />
-                    {{ section.name }}<span v-if="section.level" class="text-muted-foreground">({{ section.level }})</span>
+                    <input v-model="form.section_ids" type="checkbox" :value="section.id"
+                        class="size-4 rounded border-input accent-primary" />
+                    {{ section.name }}<span v-if="section.level" class="text-muted-foreground">({{ section.level
+                        }})</span>
                 </label>
                 <p v-if="form.errors.section_ids" class="text-sm text-destructive">{{ form.errors.section_ids }}</p>
             </fieldset>
 
             <footer class="flex flex-wrap justify-end gap-3 border-t border-border pt-5">
-                <Link href="/courses" class="inline-flex min-h-10 items-center rounded-md border border-input px-4 text-sm font-medium hover:bg-muted">
+                <Link href="/courses"
+                    class="inline-flex min-h-10 items-center rounded-md border border-input px-4 text-sm font-medium hover:bg-muted">
                     Annuler
                 </Link>
-                <button type="submit" :disabled="form.processing" class="inline-flex min-h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
+                <button type="submit" :disabled="form.processing"
+                    class="inline-flex min-h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
                     {{ form.processing ? 'Enregistrement…' : 'Créer le cours' }}
                 </button>
             </footer>
