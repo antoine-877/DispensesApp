@@ -12,7 +12,8 @@ import { email } from '@/routes/password';
 defineOptions({
     layout: {
         title: 'Oubli de mot de passe',
-        description: 'Entrez votre email pour recevoir un lien de réinitialisation de mot de passe.',
+        description:
+            'Entrez votre email pour recevoir un lien de réinitialisation de mot de passe.',
     },
 });
 
@@ -22,10 +23,12 @@ defineProps<{
 </script>
 
 <template>
-
     <Head title="Oubli de mot de passe" />
 
-    <div v-if="status" class="mb-4 text-center text-sm font-medium text-green-600">
+    <div
+        v-if="status"
+        class="mb-4 text-center text-sm font-medium text-green-600"
+    >
         {{ status }}
     </div>
 
@@ -33,13 +36,23 @@ defineProps<{
         <Form v-bind="email.form()" v-slot="{ errors, processing }">
             <div class="grid gap-2">
                 <Label for="email">Adresse email</Label>
-                <Input id="email" type="email" name="email" autocomplete="off" v-focus
-                    placeholder="email@example.com" />
+                <Input
+                    id="email"
+                    type="email"
+                    name="email"
+                    autocomplete="off"
+                    v-focus
+                    placeholder="email@example.com"
+                />
                 <InputError :message="errors.email" />
             </div>
 
             <div class="my-6 flex items-center justify-start">
-                <Button class="w-full" :disabled="processing" data-test="email-password-reset-link-button">
+                <Button
+                    class="w-full"
+                    :disabled="processing"
+                    data-test="email-password-reset-link-button"
+                >
                     <Spinner v-if="processing" />
                     Envoyer le lien de réinitialisation
                 </Button>

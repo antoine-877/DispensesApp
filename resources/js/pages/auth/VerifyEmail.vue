@@ -8,7 +8,7 @@ import { send } from '@/routes/verification';
 
 defineOptions({
     layout: {
-        title: 'Vérification de l\'email',
+        title: "Vérification de l'email",
         description:
             'Veuillez vérifier votre adresse email en cliquant sur le lien que nous venons de vous envoyer.',
     },
@@ -20,15 +20,21 @@ defineProps<{
 </script>
 
 <template>
-
     <Head title="Vérification de l\'email" />
 
-    <div v-if="status === 'verification-link-sent'" class="mb-4 text-center text-sm font-medium text-green-600">
-        Un nouveau lien de vérification a été envoyé à l'adresse email que vous avez fournie
-        lors de la inscription.
+    <div
+        v-if="status === 'verification-link-sent'"
+        class="mb-4 text-center text-sm font-medium text-green-600"
+    >
+        Un nouveau lien de vérification a été envoyé à l'adresse email que vous
+        avez fournie lors de la inscription.
     </div>
 
-    <Form v-bind="send.form()" class="space-y-6 text-center" v-slot="{ processing }">
+    <Form
+        v-bind="send.form()"
+        class="space-y-6 text-center"
+        v-slot="{ processing }"
+    >
         <Button :disabled="processing" variant="secondary">
             <Spinner v-if="processing" />
             Renvoyer l'email de vérification
