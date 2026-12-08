@@ -14,16 +14,24 @@ defineProps<{
 
 <template>
     <div
-        class="app-theme relative grid h-dvh flex-col items-center justify-center bg-background px-8 text-foreground sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0">
-        <div class="relative hidden h-full flex-col bg-sidebar p-10 text-sidebar-foreground lg:flex dark:border-r">
+        class="app-theme relative grid h-dvh flex-col items-center justify-center bg-background px-8 text-foreground sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0"
+    >
+        <div
+            class="relative hidden h-full flex-col bg-sidebar p-10 text-sidebar-foreground lg:flex dark:border-r"
+        >
             <div class="absolute inset-0 bg-sidebar" />
-            <Link :href="home()" class="relative z-20 flex items-center text-lg font-medium">
+            <Link
+                :href="home()"
+                class="relative z-20 flex items-center text-lg font-medium"
+            >
                 <AppLogoIcon class="mr-2 size-10 fill-current text-white" />
                 {{ name }}
             </Link>
         </div>
         <div class="lg:p-8">
-            <div class="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-87.5">
+            <div
+                class="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-87.5"
+            >
                 <div class="flex flex-col space-y-2 text-center">
                     <h1 class="text-xl font-medium tracking-tight" v-if="title">
                         {{ title }}

@@ -38,9 +38,11 @@ const footerNavItems: NavItem[] = [
         <SidebarHeader class="py-7.5">
             <SidebarMenu>
                 <SidebarMenuItem>
-                    <SidebarMenuButton size="lg"
+                    <SidebarMenuButton
+                        size="lg"
                         class="h-auto min-h-16 overflow-visible group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:overflow-hidden!"
-                        as-child>
+                        as-child
+                    >
                         <Link href="/" aria-label="Retour à l'accueil">
                             <AppLogo size="large" />
                         </Link>
