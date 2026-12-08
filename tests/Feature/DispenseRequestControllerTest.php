@@ -459,14 +459,14 @@ test('a coordinator can accept a dispense request after all opinions are given',
     Mail::assertSent(DispenseRequestDecisionMail::class, 2);
     Mail::assertSent(
         DispenseRequestDecisionMail::class,
-        fn(DispenseRequestDecisionMail $mail) => $mail->hasTo($student->email)
+        fn (DispenseRequestDecisionMail $mail) => $mail->hasTo($student->email)
             && $mail->dispenseRequest->status === DispenseRequest::STATUS_ACCEPTED
             && str_contains($mail->render(), 'Acceptée')
             && str_contains($mail->render(), 'Les compétences requises sont acquises.')
     );
     Mail::assertSent(
         DispenseRequestDecisionMail::class,
-        fn(DispenseRequestDecisionMail $mail) => $mail->hasTo($teacher->email)
+        fn (DispenseRequestDecisionMail $mail) => $mail->hasTo($teacher->email)
             && $mail->dispenseRequest->status === DispenseRequest::STATUS_ACCEPTED
     );
 
@@ -683,14 +683,14 @@ test('a coordinator can refuse a dispense request after all opinions are given',
     Mail::assertSent(DispenseRequestDecisionMail::class, 2);
     Mail::assertSent(
         DispenseRequestDecisionMail::class,
-        fn(DispenseRequestDecisionMail $mail) => $mail->hasTo($student->email)
+        fn (DispenseRequestDecisionMail $mail) => $mail->hasTo($student->email)
             && $mail->dispenseRequest->status === DispenseRequest::STATUS_REFUSED
             && str_contains($mail->render(), 'Refusée')
             && str_contains($mail->render(), 'Compétences requises non acquises.')
     );
     Mail::assertSent(
         DispenseRequestDecisionMail::class,
-        fn(DispenseRequestDecisionMail $mail) => $mail->hasTo($teacher->email)
+        fn (DispenseRequestDecisionMail $mail) => $mail->hasTo($teacher->email)
             && $mail->dispenseRequest->status === DispenseRequest::STATUS_REFUSED
     );
 
