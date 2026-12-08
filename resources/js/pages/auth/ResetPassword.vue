@@ -1,3 +1,4 @@
+```vue
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
@@ -11,8 +12,8 @@ import { update } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Changer le mot de passe',
-        description: 'Veuillez entrer votre nouveau mot de passe ci-dessous.',
+        title: 'Réinitialiser le mot de passe',
+        description: 'Veuillez saisir votre nouveau mot de passe ci-dessous.',
     },
 });
 
@@ -26,7 +27,7 @@ const inputEmail = ref(props.email);
 </script>
 
 <template>
-    <Head title="Changer le mot de passe" />
+    <Head title="Réinitialiser le mot de passe" />
 
     <Form
         v-bind="update.form()"
@@ -36,7 +37,7 @@ const inputEmail = ref(props.email);
     >
         <div class="grid gap-6">
             <div class="grid gap-2">
-                <Label for="email">Email</Label>
+                <Label for="email">Adresse e-mail</Label>
                 <Input
                     id="email"
                     type="email"
@@ -50,16 +51,20 @@ const inputEmail = ref(props.email);
             </div>
 
             <div class="grid gap-2">
-                <Label for="password">Mot de passe</Label>
+                <Label for="password">Nouveau mot de passe</Label>
                 <PasswordInput
                     id="password"
                     name="password"
                     autocomplete="new-password"
                     class="mt-1 block w-full"
                     autofocus
-                    placeholder="Mot de passe"
-                    :passwordrules="passwordRules"
+                    placeholder="Saisissez votre nouveau mot de passe"
+                    :passwordrules="props.passwordRules"
                 />
+                <p class="text-sm text-muted-foreground">
+                    Le mot de passe doit contenir au moins une majuscule et un
+                    chiffre.
+                </p>
                 <InputError :message="errors.password" />
             </div>
 
@@ -72,8 +77,8 @@ const inputEmail = ref(props.email);
                     name="password_confirmation"
                     autocomplete="new-password"
                     class="mt-1 block w-full"
-                    placeholder="Confirmer le mot de passe"
-                    :passwordrules="passwordRules"
+                    placeholder="Confirmez votre nouveau mot de passe"
+                    :passwordrules="props.passwordRules"
                 />
                 <InputError :message="errors.password_confirmation" />
             </div>
@@ -85,8 +90,9 @@ const inputEmail = ref(props.email);
                 data-test="reset-password-button"
             >
                 <Spinner v-if="processing" />
-                Changer le mot de passe
+                <span v-else>Réinitialiser le mot de passe</span>
             </Button>
         </div>
     </Form>
 </template>
+```

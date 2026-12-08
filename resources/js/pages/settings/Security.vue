@@ -1,3 +1,4 @@
+```vue
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
@@ -35,8 +36,8 @@ defineOptions({
     <div class="space-y-6">
         <Heading
             variant="small"
-            title="Update password"
-            description="Ensure your account is using a long, random password to stay secure"
+            title="Modifier le mot de passe"
+            description="Pour protéger votre compte, choisissez un mot de passe suffisamment long et sécurisé."
         />
 
         <Form
@@ -60,7 +61,7 @@ defineOptions({
                     name="current_password"
                     class="mt-1 block w-full"
                     autocomplete="current-password"
-                    placeholder="Current password"
+                    placeholder="Saisissez votre mot de passe actuel"
                 />
                 <InputError :message="errors.current_password" />
             </div>
@@ -72,22 +73,26 @@ defineOptions({
                     name="password"
                     class="mt-1 block w-full"
                     autocomplete="new-password"
-                    placeholder="New password"
+                    placeholder="Saisissez votre nouveau mot de passe"
                     :passwordrules="props.passwordRules"
                 />
+                <p class="text-sm text-muted-foreground">
+                    Le mot de passe doit contenir au moins une majuscule et un
+                    chiffre.
+                </p>
                 <InputError :message="errors.password" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="password_confirmation"
-                    >Confirmer le mot de passe</Label
-                >
+                <Label for="password_confirmation">
+                    Confirmer le mot de passe
+                </Label>
                 <PasswordInput
                     id="password_confirmation"
                     name="password_confirmation"
                     class="mt-1 block w-full"
                     autocomplete="new-password"
-                    placeholder="Confirm password"
+                    placeholder="Confirmez votre nouveau mot de passe"
                     :passwordrules="props.passwordRules"
                 />
                 <InputError :message="errors.password_confirmation" />
@@ -98,9 +103,11 @@ defineOptions({
                     :disabled="processing"
                     data-test="update-password-button"
                 >
-                    Enregistrer
+                    <span v-if="processing">Enregistrement...</span>
+                    <span v-else>Enregistrer</span>
                 </Button>
             </div>
         </Form>
     </div>
 </template>
+```

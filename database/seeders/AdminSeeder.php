@@ -12,7 +12,7 @@ class AdminSeeder extends Seeder
         $user = User::firstOrNew(['email' => 'thibault.six@example.com']);
 
         if (! $user->exists) {
-            $user->password = 'password';
+            $user->password = 'Password1';
             $user->email_verified_at = now();
         }
 
