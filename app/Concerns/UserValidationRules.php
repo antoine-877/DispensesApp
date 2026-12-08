@@ -7,8 +7,8 @@ use Illuminate\Validation\Rule;
 
 trait UserValidationRules
 {
-    use ProfileValidationRules;
     use PasswordValidationRules;
+    use ProfileValidationRules;
 
     /**
      * Validation des filtres de la liste des utilisateurs.
