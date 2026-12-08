@@ -84,7 +84,7 @@ class UserController extends Controller
             $this->userValidationMessages()
         );
 
-        $user = new User();
+        $user = new User;
 
         $user->first_name = $validated['first_name'];
         $user->last_name = $validated['last_name'];

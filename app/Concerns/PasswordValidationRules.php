@@ -12,19 +12,17 @@ trait PasswordValidationRules
      *
      * @return array<int, Password|ValidationRule|array<mixed>|string>
      */
-
-protected function passwordRules(): array
-{
-    return [
-        'required',
-        'string',
-        Password::default()
-            ->numbers()
-            ->rules(['regex:/\p{Lu}/u']),
-        'confirmed',
-    ];
-}
-
+    protected function passwordRules(): array
+    {
+        return [
+            'required',
+            'string',
+            Password::default()
+                ->numbers()
+                ->rules(['regex:/\p{Lu}/u']),
+            'confirmed',
+        ];
+    }
 
     /**
      * Get the validation rules used to validate the current password.
