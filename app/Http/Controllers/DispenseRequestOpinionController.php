@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\DispenseRequestOpinionValidationRules;
 use App\Models\DispenseRequest;
 use App\Models\DispenseRequestOpinion;
 use App\Models\User;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\DB;
 
 class DispenseRequestOpinionController extends Controller
 {
+    use DispenseRequestOpinionValidationRules;
+
     public function update(Request $request, DispenseRequestOpinion $opinion): RedirectResponse
     {
         $user = auth()->user();
@@ -19,10 +22,10 @@ class DispenseRequestOpinionController extends Controller
 
         abort_unless($opinion->teacher_id === $user->id, 403);
 
-        $validated = $request->validate([
-            'opinion_type' => ['required', 'in:favorable,unfavorable,conditional'],
-            'opinion_comment' => ['required', 'string'],
-        ]);
+        $validated = $request->validate(
+            $this->dispenseRequestOpinionUpdateRules(),
+            $this->opinionValidationMessages()
+        );
 
         DB::transaction(function () use ($opinion, $validated, $user) {
             $dispenseRequest = DispenseRequest::whereKey($opinion->dispense_request_id)
