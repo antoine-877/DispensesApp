@@ -5,8 +5,12 @@ use App\Models\DispenseRequest;
 use App\Models\DispenseRequestOpinion;
 use App\Models\Section;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
-test('a student can create a draft dispense request', function () {
+test('a student can create and submit a dispense request with a document', function () {
+    Storage::fake('local');
+
     $section = Section::create([
         'name' => 'Informatique',
     ]);
@@ -26,23 +30,28 @@ test('a student can create a draft dispense request', function () {
 
     $response = $this->actingAs($student)
         ->post(route('dispense-requests.store'), [
+            'section_id' => $section->id,
             'course_id' => $course->id,
-            'basis' => 'Cours similaire réussi avec 15/20.',
+            'basis' => 'formation',
+            'document_types' => ['transcript'],
+            'documents_by_type' => [
+                'transcript' => [UploadedFile::fake()->create('releve.pdf', 100, 'application/pdf')],
+            ],
         ]);
+
+    $response->assertRedirect(route('student.dispense-requests.index'));
 
     $this->assertDatabaseHas('dispense_requests', [
         'student_id' => $student->id,
         'course_id' => $course->id,
-        'status' => DispenseRequest::STATUS_DRAFT,
-        'submitted_at' => null,
+        'status' => DispenseRequest::STATUS_SUBMITTED,
     ]);
 
     $dispenseRequest = DispenseRequest::where('student_id', $student->id)
         ->firstOrFail();
 
-    $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
-    );
+    expect($dispenseRequest->submitted_at)->not->toBeNull()
+        ->and($dispenseRequest->documents()->count())->toBe(1);
 });
 
 test('a student can update their draft dispense request', function () {
@@ -74,17 +83,18 @@ test('a student can update their draft dispense request', function () {
 
     $response = $this->actingAs($student)
         ->put(route('dispense-requests.update', $dispenseRequest), [
+            'section_id' => $section->id,
             'course_id' => $course->id,
-            'basis' => 'Nouvelle justification avec un résultat de 15/20.',
+            'basis' => 'formation',
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('student.dispense-requests.show', $dispenseRequest)
     );
 
     $this->assertDatabaseHas('dispense_requests', [
         'id' => $dispenseRequest->id,
-        'basis' => 'Nouvelle justification avec un résultat de 15/20.',
+        'basis' => 'formation',
         'status' => DispenseRequest::STATUS_DRAFT,
     ]);
 });
@@ -162,11 +172,16 @@ test('a student can submit their draft dispense request', function () {
         'status' => DispenseRequest::STATUS_DRAFT,
     ])->save();
 
+    $dispenseRequest->documents()->create([
+        'type' => 'transcript',
+        'file_path' => 'test/transcript.pdf',
+    ]);
+
     $response = $this->actingAs($student)
         ->patch(route('dispense-requests.submit', $dispenseRequest));
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('student.dispense-requests.show', $dispenseRequest)
     );
 
     $this->assertDatabaseHas('dispense_requests', [
@@ -215,7 +230,7 @@ test('a coordinator can mark a dispense request as incomplete', function () {
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('coordinator.dispense-requests.show', $dispenseRequest)
     );
 
     $this->assertDatabaseHas('dispense_requests', [
@@ -254,11 +269,16 @@ test('a student can resubmit an incomplete dispense request', function () {
         'submitted_at' => now()->subDays(2),
     ])->save();
 
+    $dispenseRequest->documents()->create([
+        'type' => 'transcript',
+        'file_path' => 'test/transcript.pdf',
+    ]);
+
     $response = $this->actingAs($student)
         ->patch(route('dispense-requests.submit', $dispenseRequest));
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('student.dispense-requests.show', $dispenseRequest)
     );
 
     $this->assertDatabaseHas('dispense_requests', [
@@ -312,7 +332,7 @@ test('a coordinator can mark a dispense request as complete', function () {
         ->patch(route('dispense-requests.complete', $dispenseRequest));
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('coordinator.dispense-requests.show', $dispenseRequest)
     );
 
     $this->assertDatabaseHas('dispense_requests', [
@@ -373,7 +393,7 @@ test('completing a dispense request creates an opinion for each teacher', functi
         ->patch(route('dispense-requests.complete', $dispenseRequest));
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('coordinator.dispense-requests.show', $dispenseRequest)
     );
 
     $this->assertDatabaseHas('dispense_request_opinions', [
@@ -449,7 +469,7 @@ test('a coordinator can accept a dispense request after all opinions are given',
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('coordinator.dispense-requests.show', $dispenseRequest)
     );
 
     $this->assertDatabaseHas('dispense_requests', [
@@ -657,7 +677,7 @@ test('a coordinator can refuse a dispense request after all opinions are given',
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('coordinator.dispense-requests.show', $dispenseRequest)
     );
 
     $this->assertDatabaseHas('dispense_requests', [

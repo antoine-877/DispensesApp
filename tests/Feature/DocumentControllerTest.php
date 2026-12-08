@@ -88,7 +88,7 @@ test('a student can upload a document to an editable request', function ($status
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $this->dispenseRequest)
+        route('student.dispense-requests.show', $this->dispenseRequest)
     );
 
     $document = $this->dispenseRequest->documents()->firstOrFail();
@@ -207,7 +207,7 @@ test('a student can delete a document from a draft request', function () {
     $this->actingAs($this->student)
         ->delete(route('documents.destroy', $document))
         ->assertRedirect(
-            route('dispense-requests.show', $this->dispenseRequest)
+            route('student.dispense-requests.show', $this->dispenseRequest)
         );
 
     $this->assertDatabaseMissing('documents', [

@@ -18,8 +18,8 @@ test('new users can register', function () {
         'first_name' => 'Test',
         'last_name' => 'User',
         'email' => 'test@example.com',
-        'password' => 'password',
-        'password_confirmation' => 'password',
+        'password' => 'Password1234',
+        'password_confirmation' => 'Password1234',
         'role' => 'coordinator', // doit être ignoré : le rôle est fixé par le serveur
     ]);
 
@@ -35,13 +35,13 @@ test('new users can register', function () {
     ]);
 });
 
-test('registration ignores optional profile fields', function () {
+test('registration stores optional profile fields and ignores the submitted section', function () {
     $this->post(route('register.store'), [
         'first_name' => 'Test',
         'last_name' => 'User',
         'email' => 'test@example.com',
-        'password' => 'password',
-        'password_confirmation' => 'password',
+        'password' => 'Password1234',
+        'password_confirmation' => 'Password1234',
         'address' => 'Rue du Test 1',
         'phone' => '0470000000',
         'section_id' => 1,
@@ -49,7 +49,7 @@ test('registration ignores optional profile fields', function () {
 
     $user = User::where('email', 'test@example.com')->firstOrFail();
 
-    expect($user->address)->toBeNull()
-        ->and($user->phone)->toBeNull()
+    expect($user->address)->toBe('Rue du Test 1')
+        ->and($user->phone)->toBe('0470000000')
         ->and($user->section_id)->toBeNull();
 });
