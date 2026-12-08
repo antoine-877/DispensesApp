@@ -19,7 +19,7 @@ test('security page is displayed', function () {
         ->withSession(['auth.password_confirmed_at' => time()])
         ->get(route('security.edit'))
         ->assertInertia(
-            fn(Assert $page) => $page
+            fn (Assert $page) => $page
                 ->component('settings/Security')
                 ->where('canManageTwoFactor', true)
                 ->where('twoFactorEnabled', false),
@@ -54,7 +54,7 @@ test('security page renders without two factor when feature is disabled', functi
         ->get(route('security.edit'))
         ->assertOk()
         ->assertInertia(
-            fn(Assert $page) => $page
+            fn (Assert $page) => $page
                 ->component('settings/Security')
                 ->where('canManageTwoFactor', false)
                 ->missing('twoFactorEnabled')

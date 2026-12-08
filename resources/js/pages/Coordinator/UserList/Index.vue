@@ -136,7 +136,6 @@ function isProtectedRole(role: string) {
 </script>
 
 <template>
-
     <Head title="Gestion des utilisateurs" />
 
     <div class="space-y-6 p-6">
@@ -154,11 +153,21 @@ function isProtectedRole(role: string) {
 
         <!-- Filtres -->
         <div class="rounded-xl border bg-card p-4 shadow-sm">
-            <form class="flex flex-col gap-3 md:flex-row" @submit.prevent="applyFilters">
-                <input v-model="search" type="text" placeholder="Rechercher par nom ou prénom..."
-                    class="min-w-0 flex-1 rounded-md border bg-background px-3 py-2 text-sm" />
+            <form
+                class="flex flex-col gap-3 md:flex-row"
+                @submit.prevent="applyFilters"
+            >
+                <input
+                    v-model="search"
+                    type="text"
+                    placeholder="Rechercher par nom ou prénom..."
+                    class="min-w-0 flex-1 rounded-md border bg-background px-3 py-2 text-sm"
+                />
 
-                <select v-model="selectedRole" class="rounded-md border bg-background px-3 py-2 text-sm">
+                <select
+                    v-model="selectedRole"
+                    class="rounded-md border bg-background px-3 py-2 text-sm"
+                >
                     <option value="">Tous les rôles</option>
                     <option value="student">Étudiants</option>
                     <option value="teacher">Professeurs</option>
@@ -166,13 +175,18 @@ function isProtectedRole(role: string) {
                     <option value="admin">Administrateurs</option>
                 </select>
 
-                <button type="submit"
-                    class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">
+                <button
+                    type="submit"
+                    class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+                >
                     Rechercher
                 </button>
 
-                <button type="button" @click="resetFilters"
-                    class="rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted">
+                <button
+                    type="button"
+                    @click="resetFilters"
+                    class="rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+                >
                     Réinitialiser
                 </button>
             </form>
@@ -204,7 +218,11 @@ function isProtectedRole(role: string) {
                     </thead>
 
                     <tbody class="divide-y">
-                        <tr v-for="user in users.data" :key="user.id" class="hover:bg-muted/30">
+                        <tr
+                            v-for="user in users.data"
+                            :key="user.id"
+                            class="hover:bg-muted/30"
+                        >
                             <td class="px-4 py-3 font-medium whitespace-nowrap">
                                 {{ user.first_name }} {{ user.last_name }}
                             </td>
@@ -222,34 +240,47 @@ function isProtectedRole(role: string) {
                             </td>
 
                             <td class="px-4 py-3">
-                                <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium" :class="{
-                                    'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300':
-                                        user.role === 'student',
-                                    'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300':
-                                        user.role === 'teacher',
-                                    'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300':
-                                        user.role === 'coordinator',
-                                    'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300':
-                                        user.role === 'admin',
-                                }">
+                                <span
+                                    class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium"
+                                    :class="{
+                                        'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300':
+                                            user.role === 'student',
+                                        'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300':
+                                            user.role === 'teacher',
+                                        'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300':
+                                            user.role === 'coordinator',
+                                        'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300':
+                                            user.role === 'admin',
+                                    }"
+                                >
                                     {{ roleLabel(user.role) }}
                                 </span>
                             </td>
 
                             <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <button v-if="!isProtectedRole(user.role)" type="button" @click="openEdit(user)"
-                                    class="rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-muted">
+                                <button
+                                    v-if="!isProtectedRole(user.role)"
+                                    type="button"
+                                    @click="openEdit(user)"
+                                    class="rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-muted"
+                                >
                                     Modifier
                                 </button>
 
-                                <span v-else class="text-xs text-muted-foreground">
+                                <span
+                                    v-else
+                                    class="text-xs text-muted-foreground"
+                                >
                                     Rôle protégé
                                 </span>
                             </td>
                         </tr>
 
                         <tr v-if="users.data.length === 0">
-                            <td colspan="6" class="px-4 py-10 text-center text-muted-foreground">
+                            <td
+                                colspan="6"
+                                class="px-4 py-10 text-center text-muted-foreground"
+                            >
                                 Aucun utilisateur trouvé.
                             </td>
                         </tr>
@@ -258,28 +289,42 @@ function isProtectedRole(role: string) {
             </div>
 
             <!-- Pagination -->
-            <div v-if="users.last_page > 1" class="flex flex-wrap items-center justify-between gap-3 border-t p-4">
+            <div
+                v-if="users.last_page > 1"
+                class="flex flex-wrap items-center justify-between gap-3 border-t p-4"
+            >
                 <p class="text-sm text-muted-foreground">
                     Page {{ users.current_page }} sur {{ users.last_page }}
                 </p>
 
                 <div class="flex flex-wrap gap-1">
-                    <button v-for="(link, index) in users.links" :key="index" type="button" :disabled="!link.url"
+                    <button
+                        v-for="(link, index) in users.links"
+                        :key="index"
+                        type="button"
+                        :disabled="!link.url"
                         @click="goToPage(link.url)"
                         class="rounded-md border px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-40"
                         :class="{
                             'bg-primary text-primary-foreground': link.active,
                             'hover:bg-muted': !link.active && link.url,
-                        }" v-html="link.label" />
+                        }"
+                        v-html="link.label"
+                    />
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Fenêtre de modification -->
-    <div v-if="editingUser" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
-        @click.self="closeEdit">
-        <div class="my-auto w-full max-w-xl rounded-xl border bg-background p-6 shadow-xl">
+    <div
+        v-if="editingUser"
+        class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
+        @click.self="closeEdit"
+    >
+        <div
+            class="my-auto w-full max-w-xl rounded-xl border bg-background p-6 shadow-xl"
+        >
             <div class="mb-6">
                 <h2 class="text-xl font-bold">Modifier un utilisateur</h2>
 
@@ -296,10 +341,16 @@ function isProtectedRole(role: string) {
                             Prénom
                         </label>
 
-                        <input v-model="form.first_name" type="text"
-                            class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        <input
+                            v-model="form.first_name"
+                            type="text"
+                            class="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                        />
 
-                        <p v-if="form.errors.first_name" class="mt-1 text-xs text-destructive">
+                        <p
+                            v-if="form.errors.first_name"
+                            class="mt-1 text-xs text-destructive"
+                        >
                             {{ form.errors.first_name }}
                         </p>
                     </div>
@@ -309,10 +360,16 @@ function isProtectedRole(role: string) {
                             Nom
                         </label>
 
-                        <input v-model="form.last_name" type="text"
-                            class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        <input
+                            v-model="form.last_name"
+                            type="text"
+                            class="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                        />
 
-                        <p v-if="form.errors.last_name" class="mt-1 text-xs text-destructive">
+                        <p
+                            v-if="form.errors.last_name"
+                            class="mt-1 text-xs text-destructive"
+                        >
                             {{ form.errors.last_name }}
                         </p>
                     </div>
@@ -324,10 +381,16 @@ function isProtectedRole(role: string) {
                         Adresse e-mail
                     </label>
 
-                    <input v-model="form.email" type="email"
-                        class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                    <input
+                        v-model="form.email"
+                        type="email"
+                        class="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                    />
 
-                    <p v-if="form.errors.email" class="mt-1 text-xs text-destructive">
+                    <p
+                        v-if="form.errors.email"
+                        class="mt-1 text-xs text-destructive"
+                    >
                         {{ form.errors.email }}
                     </p>
                 </div>
@@ -338,10 +401,16 @@ function isProtectedRole(role: string) {
                         Téléphone
                     </label>
 
-                    <input v-model="form.phone" type="text"
-                        class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                    <input
+                        v-model="form.phone"
+                        type="text"
+                        class="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                    />
 
-                    <p v-if="form.errors.phone" class="mt-1 text-xs text-destructive">
+                    <p
+                        v-if="form.errors.phone"
+                        class="mt-1 text-xs text-destructive"
+                    >
                         {{ form.errors.phone }}
                     </p>
                 </div>
@@ -352,10 +421,16 @@ function isProtectedRole(role: string) {
                         Adresse postale
                     </label>
 
-                    <input v-model="form.address" type="text"
-                        class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                    <input
+                        v-model="form.address"
+                        type="text"
+                        class="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                    />
 
-                    <p v-if="form.errors.address" class="mt-1 text-xs text-destructive">
+                    <p
+                        v-if="form.errors.address"
+                        class="mt-1 text-xs text-destructive"
+                    >
                         {{ form.errors.address }}
                     </p>
                 </div>
@@ -364,26 +439,38 @@ function isProtectedRole(role: string) {
                 <div>
                     <label class="mb-1 block text-sm font-medium"> Rôle </label>
 
-                    <select v-model="form.role" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                    <select
+                        v-model="form.role"
+                        class="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                    >
                         <option value="student">Étudiant</option>
                         <option value="teacher">Professeur</option>
                         <option value="coordinator">Coordinatrice</option>
                     </select>
 
-                    <p v-if="form.errors.role" class="mt-1 text-xs text-destructive">
+                    <p
+                        v-if="form.errors.role"
+                        class="mt-1 text-xs text-destructive"
+                    >
                         {{ form.errors.role }}
                     </p>
                 </div>
 
                 <!-- Actions -->
                 <div class="flex justify-end gap-3 border-t pt-4">
-                    <button type="button" @click="closeEdit"
-                        class="rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted">
+                    <button
+                        type="button"
+                        @click="closeEdit"
+                        class="rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+                    >
                         Annuler
                     </button>
 
-                    <button type="submit" :disabled="form.processing"
-                        class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
+                    <button
+                        type="submit"
+                        :disabled="form.processing"
+                        class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+                    >
                         {{
                             form.processing
                                 ? 'Enregistrement...'
