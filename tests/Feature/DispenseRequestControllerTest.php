@@ -1,10 +1,12 @@
 <?php
 
+use App\Mail\DispenseRequestDecisionMail;
 use App\Models\Course;
 use App\Models\DispenseRequest;
 use App\Models\DispenseRequestOpinion;
 use App\Models\Section;
 use App\Models\User;
+use Illuminate\Support\Facades\Mail;
 
 test('a student can create a draft dispense request', function () {
     $section = Section::create([
@@ -394,6 +396,8 @@ test('completing a dispense request creates an opinion for each teacher', functi
 });
 
 test('a coordinator can accept a dispense request after all opinions are given', function () {
+    Mail::fake();
+
     $section = Section::create([
         'name' => 'Informatique',
     ]);
@@ -449,7 +453,21 @@ test('a coordinator can accept a dispense request after all opinions are given',
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('coordinator.dispense-requests.show', $dispenseRequest)
+    );
+
+    Mail::assertSent(DispenseRequestDecisionMail::class, 2);
+    Mail::assertSent(
+        DispenseRequestDecisionMail::class,
+        fn(DispenseRequestDecisionMail $mail) => $mail->hasTo($student->email)
+            && $mail->dispenseRequest->status === DispenseRequest::STATUS_ACCEPTED
+            && str_contains($mail->render(), 'Acceptée')
+            && str_contains($mail->render(), 'Les compétences requises sont acquises.')
+    );
+    Mail::assertSent(
+        DispenseRequestDecisionMail::class,
+        fn(DispenseRequestDecisionMail $mail) => $mail->hasTo($teacher->email)
+            && $mail->dispenseRequest->status === DispenseRequest::STATUS_ACCEPTED
     );
 
     $this->assertDatabaseHas('dispense_requests', [
@@ -602,6 +620,8 @@ test('a coordinator cannot decide when an opinion is still pending', function ()
 });
 
 test('a coordinator can refuse a dispense request after all opinions are given', function () {
+    Mail::fake();
+
     $section = Section::create([
         'name' => 'Informatique',
     ]);
@@ -657,7 +677,21 @@ test('a coordinator can refuse a dispense request after all opinions are given',
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('coordinator.dispense-requests.show', $dispenseRequest)
+    );
+
+    Mail::assertSent(DispenseRequestDecisionMail::class, 2);
+    Mail::assertSent(
+        DispenseRequestDecisionMail::class,
+        fn(DispenseRequestDecisionMail $mail) => $mail->hasTo($student->email)
+            && $mail->dispenseRequest->status === DispenseRequest::STATUS_REFUSED
+            && str_contains($mail->render(), 'Refusée')
+            && str_contains($mail->render(), 'Compétences requises non acquises.')
+    );
+    Mail::assertSent(
+        DispenseRequestDecisionMail::class,
+        fn(DispenseRequestDecisionMail $mail) => $mail->hasTo($teacher->email)
+            && $mail->dispenseRequest->status === DispenseRequest::STATUS_REFUSED
     );
 
     $this->assertDatabaseHas('dispense_requests', [

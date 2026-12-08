@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\DispenseRequestDecisionMail;
 use App\Models\Course;
 use App\Models\DispenseRequest;
 use App\Models\DispenseRequestOpinion;
@@ -11,6 +12,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -180,7 +182,7 @@ class DispenseRequestController extends Controller
 
             'other_document_type' => [
                 Rule::requiredIf(
-                    fn () => in_array(
+                    fn() => in_array(
                         'other',
                         $request->input('document_types', [])
                     )
@@ -293,14 +295,14 @@ class DispenseRequestController extends Controller
                 foreach ($validated['documents_by_type'][$type] as $file) {
                     // Enregistrer le fichier sur le disque local.
                     $path = $file->store(
-                        'dispense-requests/'.$dispenseRequest->id,
+                        'dispense-requests/' . $dispenseRequest->id,
                         'local'
                     );
 
                     abort_if($path === false, 500);
 
                     $storedType = $type === 'other'
-                        ? 'other: '.$validated['other_document_type']
+                        ? 'other: ' . $validated['other_document_type']
                         : $type;
 
                     $dispenseRequest->documents()->create([
@@ -631,13 +633,13 @@ class DispenseRequestController extends Controller
                     $otherType = trim($validated['other_document_type'] ?? '');
 
                     $documentType = $otherType !== ''
-                        ? 'other: '.$otherType
+                        ? 'other: ' . $otherType
                         : 'other';
                 }
 
                 // Stocker le fichier sur le disque local.
                 $path = $file->store(
-                    'dispense-requests/'.$dispenseRequest->id,
+                    'dispense-requests/' . $dispenseRequest->id,
                     'local'
                 );
 
@@ -823,6 +825,25 @@ class DispenseRequestController extends Controller
             ]);
 
         abort_unless($updated === 1, 403);
+
+        $dispenseRequest->refresh()->load('course');
+
+        $recipients = collect([$dispenseRequest->student()->firstOrFail()])
+            ->merge(
+                $dispenseRequest->opinions()
+                    ->whereNotNull('opinion_given_at')
+                    ->with('teacher')
+                    ->get()
+                    ->pluck('teacher')
+                    ->filter()
+            )
+            ->unique('email');
+
+        foreach ($recipients as $recipient) {
+            Mail::to($recipient->email)->send(
+                new DispenseRequestDecisionMail($dispenseRequest)
+            );
+        }
 
         return redirect()->route(
             'coordinator.dispense-requests.show',
