@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\CourseValidationRules;
 use App\Models\Course;
 use App\Models\Section;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class CourseController extends Controller
 {
+    use CourseValidationRules;
+
     /**
      * Display a listing of the resource.
      */
@@ -58,24 +60,10 @@ class CourseController extends Controller
     {
         abort_unless(auth()->user()?->isCoordinator(), 403);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'session_count' => ['required', 'integer', 'min:1'],
-
-            'teacher_ids' => ['required', 'array', 'min:1'],
-            'teacher_ids.*' => [
-                'integer',
-                'distinct',
-                Rule::exists('users', 'id')->where('role', 'teacher'),
-            ],
-
-            'section_ids' => ['required', 'array', 'min:1'],
-            'section_ids.*' => [
-                'integer',
-                'distinct',
-                'exists:sections,id',
-            ],
-        ]);
+        $validated = $request->validate(
+            $this->courseRules(),
+            $this->courseValidationMessages()
+        );
 
         DB::transaction(function () use ($validated) {
             $course = Course::create([
@@ -141,24 +129,10 @@ class CourseController extends Controller
     {
         abort_unless(auth()->user()?->isCoordinator(), 403);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'session_count' => ['required', 'integer', 'min:1'],
-
-            'teacher_ids' => ['required', 'array', 'min:1'],
-            'teacher_ids.*' => [
-                'integer',
-                'distinct',
-                Rule::exists('users', 'id')->where('role', 'teacher'),
-            ],
-
-            'section_ids' => ['required', 'array', 'min:1'],
-            'section_ids.*' => [
-                'integer',
-                'distinct',
-                'exists:sections,id',
-            ],
-        ]);
+        $validated = $request->validate(
+            $this->courseRules(),
+            $this->courseValidationMessages()
+        );
 
         DB::transaction(function () use ($validated, $course) {
             $course->update([

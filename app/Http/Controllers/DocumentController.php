@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\DocumentValidationRules;
 use App\Models\DispenseRequest;
 use App\Models\Document;
 use App\Models\User;
@@ -15,23 +16,33 @@ use Throwable;
 
 class DocumentController extends Controller
 {
-    public function store(Request $request, DispenseRequest $dispenseRequest): RedirectResponse
-    {
+    use DocumentValidationRules;
+
+    /**
+     * Enregistrer un document.
+     */
+    public function store(
+        Request $request,
+        DispenseRequest $dispenseRequest
+    ): RedirectResponse {
         $user = auth()->user();
 
         abort_unless($user instanceof User && $user->isStudent(), 403);
 
         abort_unless($dispenseRequest->student_id === $user->id, 403);
 
-        abort_unless(in_array($dispenseRequest->status, [
-            DispenseRequest::STATUS_DRAFT,
-            DispenseRequest::STATUS_INCOMPLETE,
-        ], true), 403);
+        abort_unless(
+            in_array($dispenseRequest->status, [
+                DispenseRequest::STATUS_DRAFT,
+                DispenseRequest::STATUS_INCOMPLETE,
+            ], true),
+            403
+        );
 
-        $validated = $request->validate([
-            'type' => ['required', 'string', 'max:255'],
-            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
-        ]);
+        $validated = $request->validate(
+            $this->documentRules(),
+            $this->documentValidationMessages()
+        );
 
         $file = $request->file('file');
 
@@ -42,21 +53,30 @@ class DocumentController extends Controller
         abort_if($path === false, 500);
 
         try {
-            DB::transaction(function () use ($dispenseRequest, $validated, $path, $user) {
+            DB::transaction(function () use (
+                $dispenseRequest,
+                $user,
+                $validated,
+                $path
+            ) {
                 $currentRequest = DispenseRequest::whereKey($dispenseRequest->id)
                     ->lockForUpdate()
                     ->firstOrFail();
 
                 abort_unless($currentRequest->student_id === $user->id, 403);
 
-                abort_unless(in_array($currentRequest->status, [
-                    DispenseRequest::STATUS_DRAFT,
-                    DispenseRequest::STATUS_INCOMPLETE,
-                ], true), 403);
+                abort_unless(
+                    in_array($currentRequest->status, [
+                        DispenseRequest::STATUS_DRAFT,
+                        DispenseRequest::STATUS_INCOMPLETE,
+                    ], true),
+                    403
+                );
 
                 $document = new Document([
                     'type' => $validated['type'],
                     'file_path' => $path,
+                    'uploaded_at' => now(),
                 ]);
 
                 $currentRequest->documents()->save($document);
@@ -67,9 +87,15 @@ class DocumentController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('dispense-requests.show', $dispenseRequest);
+        return redirect()->route(
+            'student.dispense-requests.show',
+            $dispenseRequest
+        );
     }
 
+    /**
+     * Télécharger un document.
+     */
     public function download(Document $document): StreamedResponse
     {
         $user = auth()->user();
@@ -79,10 +105,7 @@ class DocumentController extends Controller
         $dispenseRequest = $document->dispenseRequest()->firstOrFail();
 
         if ($user->isStudent()) {
-            abort_unless(
-                $dispenseRequest->student_id === $user->id,
-                403
-            );
+            abort_unless($dispenseRequest->student_id === $user->id, 403);
 
         } elseif ($user->isTeacher()) {
             abort_unless(
@@ -92,16 +115,19 @@ class DocumentController extends Controller
                 403
             );
 
-            abort_unless(in_array($dispenseRequest->status, [
-                DispenseRequest::STATUS_AWAITING_OPINION,
-                DispenseRequest::STATUS_AWAITING_DECISION,
-                DispenseRequest::STATUS_ACCEPTED,
-                DispenseRequest::STATUS_REFUSED,
-            ], true), 403);
+            abort_unless(
+                in_array($dispenseRequest->status, [
+                    DispenseRequest::STATUS_AWAITING_OPINION,
+                    DispenseRequest::STATUS_AWAITING_DECISION,
+                    DispenseRequest::STATUS_ACCEPTED,
+                    DispenseRequest::STATUS_REFUSED,
+                ], true),
+                403
+            );
 
         } elseif ($user->isCoordinator()) {
-            abort_if(
-                $dispenseRequest->status === DispenseRequest::STATUS_DRAFT,
+            abort_unless(
+                $dispenseRequest->status !== DispenseRequest::STATUS_DRAFT,
                 403
             );
 
@@ -110,30 +136,36 @@ class DocumentController extends Controller
         }
 
         abort_unless(
-            Storage::disk('public')->exists($document->file_path),
+            Storage::disk('local')->exists($document->file_path),
             404
         );
 
-        return Storage::disk('public')->download($document->file_path);
+        return Storage::disk('local')->download($document->file_path);
     }
 
+    /**
+     * Supprimer un document.
+     */
     public function destroy(Document $document): RedirectResponse
     {
         $user = auth()->user();
 
         abort_unless($user instanceof User && $user->isStudent(), 403);
 
-        $path = DB::transaction(function () use ($document, $user): string {
+        $path = DB::transaction(function () use ($document, $user) {
             $dispenseRequest = $document->dispenseRequest()
                 ->lockForUpdate()
                 ->firstOrFail();
 
             abort_unless($dispenseRequest->student_id === $user->id, 403);
 
-            abort_unless(in_array($dispenseRequest->status, [
-                DispenseRequest::STATUS_DRAFT,
-                DispenseRequest::STATUS_INCOMPLETE,
-            ], true), 403);
+            abort_unless(
+                in_array($dispenseRequest->status, [
+                    DispenseRequest::STATUS_DRAFT,
+                    DispenseRequest::STATUS_INCOMPLETE,
+                ], true),
+                403
+            );
 
             $currentDocument = $dispenseRequest->documents()
                 ->whereKey($document->id)
@@ -148,16 +180,20 @@ class DocumentController extends Controller
 
         try {
             if (! Storage::disk('local')->delete($path)) {
-                logger()->warning('Échec de suppression du fichier.', [
-                    'path' => $path,
-                ]);
+                logger()->warning(
+                    'Impossible de supprimer le fichier du document.',
+                    [
+                        'document_id' => $document->id,
+                        'path' => $path,
+                    ]
+                );
             }
         } catch (Throwable $exception) {
             report($exception);
         }
 
         return redirect()->route(
-            'dispense-requests.show',
+            'student.dispense-requests.show',
             $document->dispense_request_id
         );
     }

@@ -15,24 +15,28 @@ class CreateNewUser implements CreatesNewUsers
     /**
      * Validate and create a newly registered user.
      *
-     * @param  array<string, string>  $input
+     * @param array<string, string> $input
      */
     public function create(array $input): User
     {
-        Validator::make($input, [
+        $validated = Validator::make($input, [
             ...$this->profileRules(),
+            ...$this->extraProfileRules(),
             'password' => $this->passwordRules(),
         ])->validate();
 
         $user = new User([
-            'first_name' => $input['first_name'],
-            'last_name' => $input['last_name'],
-            'email' => $input['email'],
-            'password' => $input['password'],
+            'first_name' => $validated['first_name'],
+            'last_name' => $validated['last_name'],
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+            'address' => $validated['address'] ?? null,
+            'phone' => $validated['phone'] ?? null,
         ]);
 
-        // fixé par le serveur, jamais par le formulaire
+        // Le rôle est toujours défini côté serveur.
         $user->role = 'student';
+
         $user->save();
 
         return $user;

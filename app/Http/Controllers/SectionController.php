@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\SectionValidationRules;
 use App\Models\Section;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class SectionController extends Controller
 {
+    use SectionValidationRules;
+
     /**
      * Display a listing of the resource.
      */
@@ -42,9 +44,10 @@ class SectionController extends Controller
     {
         abort_unless(auth()->user()?->isCoordinator(), 403);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:sections,name'],
-        ]);
+        $validated = $request->validate(
+            $this->sectionStoreRules(),
+            $this->sectionValidationMessages()
+        );
 
         Section::create($validated);
 
@@ -87,14 +90,10 @@ class SectionController extends Controller
     {
         abort_unless(auth()->user()?->isCoordinator(), 403);
 
-        $validated = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('sections', 'name')->ignore($section->id),
-            ],
-        ]);
+        $validated = $request->validate(
+            $this->sectionUpdateRules($section),
+            $this->sectionValidationMessages()
+        );
 
         $section->update($validated);
 

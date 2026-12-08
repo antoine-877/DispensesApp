@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\UserValidationRules;
 use App\Models\Section;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class UserController extends Controller
 {
+    use UserValidationRules;
+
     /**
      * Display a listing of the resource.
      */
@@ -20,13 +22,10 @@ class UserController extends Controller
     {
         abort_unless(auth()->user()?->isCoordinator(), 403);
 
-        $validated = $request->validate([
-            'search' => ['nullable', 'string', 'max:255'],
-            'role' => [
-                'nullable',
-                Rule::in(['student', 'teacher', 'coordinator', 'admin']),
-            ],
-        ]);
+        $validated = $request->validate(
+            $this->userIndexRules(),
+            $this->userValidationMessages()
+        );
 
         $query = User::query()
             ->with('section:id,name')
@@ -34,7 +33,6 @@ class UserController extends Controller
             ->orderBy('last_name')
             ->orderBy('first_name');
 
-        // Recherche par prénom ou nom
         if (! empty($validated['search'])) {
             $search = $validated['search'];
 
@@ -44,7 +42,6 @@ class UserController extends Controller
             });
         }
 
-        // Filtre par rôle
         if (! empty($validated['role'])) {
             $query->where('role', $validated['role']);
         }
@@ -82,25 +79,25 @@ class UserController extends Controller
     {
         abort_unless(auth()->user()?->isCoordinator(), 403);
 
-        $validated = $request->validate([
-            'first_name' => ['required', 'string', 'max:255'],
-            'last_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', Rule::in(['student', 'teacher'])],
-            'section_id' => ['nullable', 'required_if:role,student', 'exists:sections,id'],
-        ]);
+        $validated = $request->validate(
+            $this->userStoreRules(),
+            $this->userValidationMessages()
+        );
 
-        $user = new User;
+        $user = new User();
 
         $user->first_name = $validated['first_name'];
         $user->last_name = $validated['last_name'];
         $user->email = $validated['email'];
         $user->password = $validated['password'];
         $user->role = $validated['role'];
-        $user->section_id = $user->isStudent()
+
+        $user->section_id = $validated['role'] === 'student'
             ? $validated['section_id']
             : null;
+
+        $user->address = $validated['address'] ?? null;
+        $user->phone = $validated['phone'] ?? null;
 
         $user->save();
 
@@ -162,41 +159,27 @@ class UserController extends Controller
     {
         abort_unless(auth()->user()?->isCoordinator(), 403);
 
-        // Empêcher la modification de son propre compte
+        // Empêcher la modification de son propre compte.
         abort_unless($user->id !== auth()->id(), 403);
 
-        // Seuls les étudiants et professeurs peuvent être modifiés
+        // Seuls les étudiants et professeurs peuvent être modifiés.
         abort_unless($user->isStudent() || $user->isTeacher(), 404);
 
-        $validated = $request->validate([
-            'first_name' => ['required', 'string', 'max:255'],
-            'last_name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($user->id),
-            ],
-            'role' => ['required', Rule::in(['student', 'teacher', 'coordinator'])],
-            'section_id' => [
-                'nullable',
-                'required_if:role,student',
-                'exists:sections,id',
-            ],
-            'address' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'section_id' => [
-                'nullable',
-                'exists:sections,id',
-            ],
-        ]);
+        $validated = $request->validate(
+            $this->userUpdateRules($user),
+            $this->userValidationMessages()
+        );
 
         $user->fill(Arr::except($validated, ['section_id', 'role']));
 
-        // Mise à jour du rôle
         $user->role = $validated['role'];
 
-        // Si l'adresse e-mail change, elle doit être vérifiée à nouveau
+        // Une section est uniquement associée à un étudiant.
+        $user->section_id = $validated['role'] === 'student'
+            ? $validated['section_id']
+            : null;
+
+        // Si l'adresse e-mail change, elle doit être vérifiée à nouveau.
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
         }
@@ -227,12 +210,13 @@ class UserController extends Controller
     {
         abort_unless(auth()->user()?->isAdmin(), 403);
 
-        // Empêcher l'administrateur de modifier son propre rôle
+        // Empêcher l'administrateur de modifier son propre rôle.
         abort_unless($user->id !== auth()->id(), 403);
 
-        $validated = $request->validate([
-            'role' => ['required', Rule::in(['coordinator', 'admin'])],
-        ]);
+        $validated = $request->validate(
+            $this->adminUpdateRoleRules(),
+            $this->userValidationMessages()
+        );
 
         $user->role = $validated['role'];
         $user->section_id = null;

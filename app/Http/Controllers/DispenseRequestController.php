@@ -19,6 +19,9 @@ use Inertia\Response;
 
 class DispenseRequestController extends Controller
 {
+    /**
+     * Afficher les demandes selon le rôle de l'utilisateur.
+     */
     public function index(): Response
     {
         $user = auth()->user();
@@ -88,18 +91,22 @@ class DispenseRequestController extends Controller
         abort(403);
     }
 
+    /**
+     * Afficher le formulaire de création.
+     */
     public function create(): Response
     {
         $user = auth()->user();
 
-        // Seul un étudiant peut créer une demande
-        abort_unless($user->isStudent(), 403);
+        abort_unless($user instanceof User && $user->isStudent(), 403);
 
-        // Récupérer les sections et leurs cours
         $sections = Section::with([
             'courses' => function ($query) {
-                $query->select('courses.id', 'courses.name', 'courses.session_count')
-                    ->orderBy('courses.name');
+                $query->select(
+                    'courses.id',
+                    'courses.name',
+                    'courses.session_count'
+                )->orderBy('courses.name');
             },
         ])
             ->select('id', 'name')
@@ -109,7 +116,6 @@ class DispenseRequestController extends Controller
         return Inertia::render('Student/DispenseRequests/Create', [
             'sections' => $sections,
 
-            // Informations de l'étudiant connecté
             'student' => [
                 'first_name' => $user->first_name,
                 'last_name' => $user->last_name,
@@ -120,14 +126,15 @@ class DispenseRequestController extends Controller
         ]);
     }
 
+    /**
+     * Créer une demande de dispense.
+     */
     public function store(Request $request): RedirectResponse
     {
         $user = auth()->user();
 
-        // Seul un étudiant peut créer une demande
-        abort_unless($user->isStudent(), 403);
+        abort_unless($user instanceof User && $user->isStudent(), 403);
 
-        // Les types de documents autorisés
         $allowedDocumentTypes = [
             'diploma',
             'success_certificate',
@@ -139,19 +146,33 @@ class DispenseRequestController extends Controller
             'other',
         ];
 
-        // Validation des données
         $validator = Validator::make($request->all(), [
-            'section_id' => ['required', 'integer', 'exists:sections,id'],
+            'section_id' => [
+                'required',
+                'integer',
+                'exists:sections,id',
+            ],
 
-            'course_id' => ['required', 'integer', 'exists:courses,id'],
+            'course_id' => [
+                'required',
+                'integer',
+                'exists:courses,id',
+            ],
 
-            'basis' => ['required', Rule::in([
-                'formation',
-                'experience',
-                'autre',
-            ])],
+            'basis' => [
+                'required',
+                Rule::in([
+                    'formation',
+                    'experience',
+                    'autre',
+                ]),
+            ],
 
-            'document_types' => ['required', 'array', 'min:1'],
+            'document_types' => [
+                'required',
+                'array',
+                'min:1',
+            ],
 
             'document_types.*' => [
                 'required',
@@ -162,20 +183,31 @@ class DispenseRequestController extends Controller
 
             'other_document_type' => [
                 Rule::requiredIf(
-                    fn () => in_array('other', $request->input('document_types', []))
+                    fn () => in_array(
+                        'other',
+                        $request->input('document_types', [])
+                    )
                 ),
                 'nullable',
                 'string',
                 'max:255',
             ],
 
-            'documents_by_type' => ['required', 'array'],
+            'documents_by_type' => [
+                'required',
+                'array',
+            ],
 
-            'documents_by_type.*' => ['required', 'array', 'min:1'],
+            'documents_by_type.*' => [
+                'required',
+                'array',
+                'min:1',
+            ],
 
             'documents_by_type.*.*' => [
                 'required',
                 'file',
+                'mimes:pdf,jpg,jpeg,png',
                 'max:10240',
             ],
         ], [
@@ -196,16 +228,19 @@ class DispenseRequestController extends Controller
             'other_document_type.max' => 'Le nom du document ne peut pas dépasser 255 caractères.',
 
             'documents_by_type.*.*.file' => 'Le fichier envoyé est invalide.',
+            'documents_by_type.*.*.mimes' => 'Les fichiers doivent être au format PDF, JPG ou PNG.',
             'documents_by_type.*.*.max' => 'Chaque fichier ne peut pas dépasser 10 Mo.',
         ]);
 
-        // Vérifications supplémentaires
-        $validator->after(function ($validator) use ($request, $allowedDocumentTypes) {
-
+        // Vérifications supplémentaires.
+        $validator->after(function ($validator) use (
+            $request,
+            $allowedDocumentTypes
+        ) {
             $sectionId = $request->input('section_id');
             $courseId = $request->input('course_id');
 
-            // Vérifier que le cours appartient bien à la section choisie
+            // Vérifier que le cours appartient à la section sélectionnée.
             if (
                 is_numeric($sectionId) &&
                 is_numeric($courseId) &&
@@ -221,13 +256,11 @@ class DispenseRequestController extends Controller
                 );
             }
 
-            // Vérifier qu'au moins un fichier a été envoyé
-            // pour chaque type de document sélectionné
+            // Vérifier qu'un fichier a été envoyé pour chaque type sélectionné.
             $documentTypes = $request->input('document_types', []);
 
             if (is_array($documentTypes)) {
                 foreach ($documentTypes as $type) {
-
                     if (! in_array($type, $allowedDocumentTypes, true)) {
                         continue;
                     }
@@ -244,37 +277,31 @@ class DispenseRequestController extends Controller
             }
         });
 
-        // Si la validation échoue, Laravel renvoie automatiquement
-        // les erreurs à Inertia et conserve les anciennes valeurs.
         $validated = $validator->validate();
 
-        // Création de la demande et enregistrement des documents
+        // Créer la demande et enregistrer les documents.
         DB::transaction(function () use ($validated, $user) {
-
             $dispenseRequest = new DispenseRequest;
 
             $dispenseRequest->course_id = $validated['course_id'];
             $dispenseRequest->basis = $validated['basis'];
             $dispenseRequest->status = DispenseRequest::STATUS_SUBMITTED;
+            $dispenseRequest->submitted_at = now();
 
-            // Associer la demande à l'étudiant connecté
             $dispenseRequest->student()->associate($user);
 
             $dispenseRequest->save();
 
-            // Parcourir les types de documents sélectionnés
             foreach ($validated['document_types'] as $type) {
-
-                // Parcourir les fichiers associés à chaque type
                 foreach ($validated['documents_by_type'][$type] as $file) {
-
-                    // Enregistrer le fichier dans storage/app/public
+                    // Enregistrer le fichier sur le disque local.
                     $path = $file->store(
                         'dispense-requests/'.$dispenseRequest->id,
-                        'public'
+                        'local'
                     );
 
-                    // Créer l'enregistrement correspondant en base de données
+                    abort_if($path === false, 500);
+
                     $storedType = $type === 'other'
                         ? 'other: '.$validated['other_document_type']
                         : $type;
@@ -282,6 +309,7 @@ class DispenseRequestController extends Controller
                     $dispenseRequest->documents()->create([
                         'type' => $storedType,
                         'file_path' => $path,
+                        'uploaded_at' => now(),
                     ]);
                 }
             }
@@ -291,24 +319,23 @@ class DispenseRequestController extends Controller
             ->with('success', 'Votre demande de dispense a bien été envoyée.');
     }
 
+    /**
+     * Afficher une demande de dispense.
+     */
     public function show(DispenseRequest $dispenseRequest): Response
     {
         $user = auth()->user();
 
         abort_unless($user instanceof User, 403);
 
-        // Vérifier les droits d'accès selon le rôle
+        // Vérifier les droits d'accès selon le rôle.
         if ($user->isStudent()) {
-
-            // L'étudiant ne peut voir que ses propres demandes
             abort_unless(
                 $dispenseRequest->student_id === $user->id,
                 403
             );
 
         } elseif ($user->isTeacher()) {
-
-            // Le professeur doit être associé à cette demande
             abort_unless(
                 $dispenseRequest->opinions()
                     ->where('teacher_id', $user->id)
@@ -316,8 +343,6 @@ class DispenseRequestController extends Controller
                 403
             );
 
-            // Le professeur ne peut voir que les demandes
-            // qui lui sont transmises pour avis ou déjà traitées
             abort_unless(in_array($dispenseRequest->status, [
                 DispenseRequest::STATUS_AWAITING_OPINION,
                 DispenseRequest::STATUS_AWAITING_DECISION,
@@ -326,8 +351,6 @@ class DispenseRequestController extends Controller
             ], true), 403);
 
         } elseif ($user->isCoordinator()) {
-
-            // La coordinatrice ne peut pas consulter les brouillons
             abort_if(
                 $dispenseRequest->status === DispenseRequest::STATUS_DRAFT,
                 403
@@ -337,14 +360,12 @@ class DispenseRequestController extends Controller
             abort(403);
         }
 
-        // Charger les relations nécessaires
         $dispenseRequest->load([
             'student:id,first_name,last_name',
             'course:id,name,session_count',
             'documents:id,dispense_request_id,type,file_path,uploaded_at',
         ]);
 
-        // Préparer les informations communes
         $data = [
             'id' => $dispenseRequest->id,
             'status' => $dispenseRequest->status,
@@ -355,7 +376,6 @@ class DispenseRequestController extends Controller
             'student' => $dispenseRequest->student,
             'course' => $dispenseRequest->course,
 
-            // Récupérer les documents avec leur URL
             'documents' => $dispenseRequest->documents->map(function ($document) {
                 return [
                     'id' => $document->id,
@@ -366,25 +386,20 @@ class DispenseRequestController extends Controller
             }),
         ];
 
-        // L'étudiant et la coordinatrice peuvent voir
-        // les remarques enregistrées directement dans DispenseRequest
+        // Informations visibles par l'étudiant et la coordinatrice.
         if ($user->isStudent() || $user->isCoordinator()) {
-
             $data['incomplete_reason'] = $dispenseRequest->incomplete_reason;
             $data['decision_reason'] = $dispenseRequest->decision_reason;
         }
-        // Charger les avis uniquement pour le professeur
-        // et la coordinatrice
-        if ($user->isTeacher() || $user->isCoordinator()) {
 
+        // Charger les avis pour le professeur et la coordinatrice.
+        if ($user->isTeacher() || $user->isCoordinator()) {
             $opinions = $dispenseRequest->opinions();
 
-            // Le professeur ne voit que son propre avis
             if ($user->isTeacher()) {
                 $opinions->where('teacher_id', $user->id);
             }
 
-            // La coordinatrice voit tous les avis
             $data['opinions'] = $opinions
                 ->with('teacher:id,first_name,last_name')
                 ->get([
@@ -397,7 +412,6 @@ class DispenseRequestController extends Controller
                 ]);
         }
 
-        // Retourner la vue correspondant au rôle
         if ($user->isStudent()) {
             return Inertia::render('Student/DispenseRequests/Show', [
                 'dispenseRequest' => $data,
@@ -415,55 +429,55 @@ class DispenseRequestController extends Controller
         ]);
     }
 
+    /**
+     * Afficher le formulaire de modification.
+     */
     public function edit(DispenseRequest $dispenseRequest): Response
     {
         $user = auth()->user();
 
-        // Seul l'étudiant propriétaire de la demande peut la modifier.
         abort_unless($user instanceof User && $user->isStudent(), 403);
 
         abort_unless($dispenseRequest->student_id === $user->id, 403);
 
-        // La modification est autorisée uniquement pour ces statuts.
         abort_unless(in_array($dispenseRequest->status, [
             DispenseRequest::STATUS_DRAFT,
             DispenseRequest::STATUS_SUBMITTED,
             DispenseRequest::STATUS_INCOMPLETE,
         ], true), 403);
 
-        // Charger le cours et les sections auxquelles il appartient.
         $dispenseRequest->load([
             'course.sections:id,name',
             'documents:id,dispense_request_id,type,file_path,uploaded_at',
         ]);
 
-        // Récupérer toutes les sections avec leurs cours.
-        // On reprend la même logique que dans create().
         $sections = Section::with([
             'courses' => function ($query) {
-                $query->select('courses.id', 'courses.name', 'courses.session_count')
-                    ->orderBy('courses.name');
+                $query->select(
+                    'courses.id',
+                    'courses.name',
+                    'courses.session_count'
+                )->orderBy('courses.name');
             },
         ])
             ->select('id', 'name')
             ->orderBy('name')
             ->get();
 
-        // Retrouver la section du cours actuellement sélectionné.
-        // Si l'étudiant est inscrit dans cette section, on la privilégie.
+        // Déterminer la section sélectionnée par défaut.
         $courseSections = $dispenseRequest->course->sections;
 
         $selectedSectionId = $courseSections->contains('id', $user->section_id)
             ? $user->section_id
             : $courseSections->first()?->id;
 
-        // Préparer les documents déjà enregistrés.
+        // Les téléchargements passent par la route sécurisée.
         $documents = $dispenseRequest->documents->map(function ($document) {
             return [
                 'id' => $document->id,
                 'type' => $document->type,
                 'uploaded_at' => $document->uploaded_at,
-                'url' => Storage::disk('public')->url($document->file_path),
+                'url' => route('documents.download', $document),
             ];
         });
 
@@ -482,46 +496,89 @@ class DispenseRequestController extends Controller
         ]);
     }
 
-    public function update(Request $request, DispenseRequest $dispenseRequest): RedirectResponse
-    {
+    /**
+     * Modifier une demande de dispense.
+     */
+    public function update(
+        Request $request,
+        DispenseRequest $dispenseRequest
+    ): RedirectResponse {
         $user = auth()->user();
 
-        // Seul un étudiant peut modifier une demande.
         abort_unless($user instanceof User && $user->isStudent(), 403);
 
-        // L'étudiant ne peut modifier que ses propres demandes.
         abort_unless($dispenseRequest->student_id === $user->id, 403);
 
-        // Vérifier que le statut autorise encore la modification.
         abort_unless(in_array($dispenseRequest->status, [
             DispenseRequest::STATUS_DRAFT,
             DispenseRequest::STATUS_SUBMITTED,
             DispenseRequest::STATUS_INCOMPLETE,
         ], true), 403);
 
-        // Validation des informations de la demande.
         $validated = $request->validate([
-            'section_id' => ['required', 'exists:sections,id'],
-            'course_id' => ['required', 'exists:courses,id'],
-            'basis' => ['required', 'in:formation,experience,autre'],
+            'section_id' => [
+                'required',
+                'integer',
+                'exists:sections,id',
+            ],
 
-            // Documents à supprimer.
-            'delete_document_ids' => ['nullable', 'array'],
-            'delete_document_ids.*' => ['integer', 'distinct'],
+            'course_id' => [
+                'required',
+                'integer',
+                'exists:courses,id',
+            ],
 
-            // Nouveaux documents.
-            'documents_by_type' => ['nullable', 'array'],
-            'documents_by_type.*' => ['nullable', 'array'],
+            'basis' => [
+                'required',
+                'in:formation,experience,autre',
+            ],
+
+            'delete_document_ids' => [
+                'nullable',
+                'array',
+            ],
+
+            'delete_document_ids.*' => [
+                'integer',
+                'distinct',
+            ],
+
+            'documents_by_type' => [
+                'nullable',
+                'array',
+            ],
+
+            'documents_by_type.*' => [
+                'nullable',
+                'array',
+            ],
+
             'documents_by_type.*.*' => [
                 'file',
                 'mimes:pdf,jpg,jpeg,png',
                 'max:10240',
             ],
 
-            'other_document_type' => ['nullable', 'string', 'max:255'],
+            'other_document_type' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+        ], [
+            'section_id.required' => 'Veuillez sélectionner une section.',
+            'section_id.exists' => 'La section sélectionnée est invalide.',
+
+            'course_id.required' => 'Veuillez sélectionner un cours.',
+            'course_id.exists' => 'Le cours sélectionné est invalide.',
+
+            'basis.required' => 'Veuillez sélectionner une base pour votre demande.',
+            'basis.in' => 'La base sélectionnée est invalide.',
+
+            'documents_by_type.*.*.mimes' => 'Les fichiers doivent être au format PDF, JPG ou PNG.',
+            'documents_by_type.*.*.max' => 'Chaque fichier ne peut pas dépasser 10 Mo.',
         ]);
 
-        // Vérifier que le cours appartient bien à la section sélectionnée.
+        // Vérifier que le cours appartient à la section choisie.
         $courseBelongsToSection = Course::whereKey($validated['course_id'])
             ->whereHas('sections', function ($query) use ($validated) {
                 $query->where('sections.id', $validated['section_id']);
@@ -540,8 +597,6 @@ class DispenseRequestController extends Controller
         $dispenseRequest->course_id = $validated['course_id'];
         $dispenseRequest->basis = $validated['basis'];
 
-        // Une demande incomplète redevient une demande envoyée
-        // après avoir été modifiée par l'étudiant.
         if ($dispenseRequest->status === DispenseRequest::STATUS_INCOMPLETE) {
             $dispenseRequest->status = DispenseRequest::STATUS_SUBMITTED;
             $dispenseRequest->submitted_at = now();
@@ -550,16 +605,14 @@ class DispenseRequestController extends Controller
 
         $dispenseRequest->save();
 
-        // Supprimer les documents que l'étudiant a cochés.
+        // Supprimer les documents sélectionnés.
         foreach ($validated['delete_document_ids'] ?? [] as $documentId) {
-
-            // On vérifie que le document appartient bien à cette demande.
             $document = $dispenseRequest->documents()
                 ->whereKey($documentId)
                 ->first();
 
             if ($document) {
-                Storage::disk('public')->delete($document->file_path);
+                Storage::disk('local')->delete($document->file_path);
 
                 $document->delete();
             }
@@ -569,18 +622,15 @@ class DispenseRequestController extends Controller
         $documentsByType = $request->file('documents_by_type', []);
 
         foreach ($documentsByType as $type => $files) {
-
             if (! is_array($files)) {
                 continue;
             }
 
             foreach ($files as $file) {
-
                 if (! $file) {
                     continue;
                 }
 
-                // Déterminer le type du document.
                 $documentType = $type;
 
                 if ($type === 'other') {
@@ -591,13 +641,14 @@ class DispenseRequestController extends Controller
                         : 'other';
                 }
 
-                // Stocker le fichier dans storage/app/public/dispense-requests/{id}.
+                // Stocker le fichier sur le disque local.
                 $path = $file->store(
                     'dispense-requests/'.$dispenseRequest->id,
-                    'public'
+                    'local'
                 );
 
-                // Enregistrer le document en base de données.
+                abort_if($path === false, 500);
+
                 $dispenseRequest->documents()->create([
                     'type' => $documentType,
                     'file_path' => $path,
@@ -611,6 +662,9 @@ class DispenseRequestController extends Controller
             ->with('success', 'Votre demande a bien été modifiée.');
     }
 
+    /**
+     * Envoyer une demande de dispense.
+     */
     public function submit(DispenseRequest $dispenseRequest): RedirectResponse
     {
         $user = auth()->user();
@@ -624,13 +678,19 @@ class DispenseRequestController extends Controller
             DispenseRequest::STATUS_INCOMPLETE,
         ], true), 403);
 
-        abort_if($user->section_id === null, 403);
-
+        // Vérifier que le cours est associé à au moins une section.
         abort_unless(
-            $dispenseRequest->course->sections()
-                ->where('sections.id', $user->section_id)
+            $dispenseRequest->course()
+                ->whereHas('sections')
                 ->exists(),
             403
+        );
+
+        // Une demande doit contenir au moins un document.
+        abort_unless(
+            $dispenseRequest->documents()->exists(),
+            422,
+            'Veuillez ajouter au moins un document avant de soumettre votre demande.'
         );
 
         $dispenseRequest->forceFill([
@@ -639,11 +699,18 @@ class DispenseRequestController extends Controller
             'incomplete_reason' => null,
         ])->save();
 
-        return redirect()->route('dispense-requests.show', $dispenseRequest);
+        return redirect()
+            ->route('student.dispense-requests.show', $dispenseRequest)
+            ->with('success', 'Votre demande a bien été envoyée.');
     }
 
-    public function markIncomplete(Request $request, DispenseRequest $dispenseRequest): RedirectResponse
-    {
+    /**
+     * Marquer une demande comme incomplète.
+     */
+    public function markIncomplete(
+        Request $request,
+        DispenseRequest $dispenseRequest
+    ): RedirectResponse {
         $user = auth()->user();
 
         abort_unless($user instanceof User && $user->isCoordinator(), 403);
@@ -654,7 +721,12 @@ class DispenseRequestController extends Controller
         );
 
         $validated = $request->validate([
-            'incomplete_reason' => ['required', 'string'],
+            'incomplete_reason' => [
+                'required',
+                'string',
+            ],
+        ], [
+            'incomplete_reason.required' => 'Veuillez préciser les éléments manquants.',
         ]);
 
         $dispenseRequest->forceFill([
@@ -662,9 +734,15 @@ class DispenseRequestController extends Controller
             'incomplete_reason' => $validated['incomplete_reason'],
         ])->save();
 
-        return redirect()->route('coordinator.dispense-requests.show', $dispenseRequest);
+        return redirect()->route(
+            'coordinator.dispense-requests.show',
+            $dispenseRequest
+        );
     }
 
+    /**
+     * Marquer une demande comme complète et demander les avis.
+     */
     public function markComplete(DispenseRequest $dispenseRequest): RedirectResponse
     {
         $user = auth()->user();
@@ -690,7 +768,11 @@ class DispenseRequestController extends Controller
                 ->where('users.role', 'teacher')
                 ->pluck('users.id');
 
-            abort_if($teacherIds->isEmpty(), 422, 'Aucun professeur associé au cours.');
+            abort_if(
+                $teacherIds->isEmpty(),
+                422,
+                'Aucun professeur associé au cours.'
+            );
 
             foreach ($teacherIds as $teacherId) {
                 $opinion = new DispenseRequestOpinion;
@@ -701,18 +783,37 @@ class DispenseRequestController extends Controller
             }
         });
 
-        return redirect()->route('coordinator.dispense-requests.show', $dispenseRequest);
+        return redirect()->route(
+            'coordinator.dispense-requests.show',
+            $dispenseRequest
+        );
     }
 
-    public function decide(Request $request, DispenseRequest $dispenseRequest): RedirectResponse
-    {
+    /**
+     * Prendre une décision concernant une demande.
+     */
+    public function decide(
+        Request $request,
+        DispenseRequest $dispenseRequest
+    ): RedirectResponse {
         $user = auth()->user();
 
         abort_unless($user instanceof User && $user->isCoordinator(), 403);
 
         $validated = $request->validate([
-            'status' => ['required', 'in:accepted,refused'],
-            'decision_reason' => ['required', 'string'],
+            'status' => [
+                'required',
+                'in:accepted,refused',
+            ],
+
+            'decision_reason' => [
+                'required',
+                'string',
+            ],
+        ], [
+            'status.required' => 'Veuillez sélectionner une décision.',
+            'status.in' => 'La décision sélectionnée est invalide.',
+            'decision_reason.required' => 'Veuillez expliquer votre décision.',
         ]);
 
         $updated = DispenseRequest::whereKey($dispenseRequest->id)
@@ -729,6 +830,9 @@ class DispenseRequestController extends Controller
 
         abort_unless($updated === 1, 403);
 
-        return redirect()->route('coordinator.dispense-requests.show', $dispenseRequest);
+        return redirect()->route(
+            'coordinator.dispense-requests.show',
+            $dispenseRequest
+        );
     }
 }
