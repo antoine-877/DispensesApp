@@ -20,7 +20,7 @@ const sidebarNavItems: NavItem[] = [
         href: editSecurity(),
     },
     {
-        title: 'Apparance',
+        title: 'Apparence',
         href: editAppearance(),
     },
 ];
