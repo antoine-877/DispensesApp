@@ -198,6 +198,10 @@
     font-family: 'Poppins', ui-sans-serif, sans-serif;
 }
 
+.app-theme footer :is(h1, h2, h3, h4, h5, h6) {
+    color: inherit;
+}
+
 .app-theme [class~='font-sans'] {
     font-family: 'Roboto', ui-sans-serif, sans-serif;
 }

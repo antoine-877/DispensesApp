@@ -54,13 +54,12 @@ function getStatusClass(status: string): string {
 </script>
 
 <template>
+
     <Head title="Mes demandes de dispense" />
 
     <div class="space-y-8 p-6">
         <!-- En-tête -->
-        <div
-            class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
-        >
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight">
                     Mes demandes de dispense
@@ -73,20 +72,20 @@ function getStatusClass(status: string): string {
         </div>
 
         <!-- Navigation de la page -->
-        <nav class="flex items-center gap-6 border-b">
-            <Link
-                href="/student/dispense-requests"
-                class="border-b-2 border-primary px-1 pb-3 text-sm font-medium text-primary"
-            >
-                Voir mes demandes
-            </Link>
+        <nav class="flex flex-wrap items-center gap-3 border-b pb-4">
+            <Button as-child variant="outline"
+                class="rounded-lg border-primary/30 bg-card px-4 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary hover:bg-primary/5 hover:shadow-md">
+                <Link href="/student/dispense-requests">
+                    Voir mes demandes
+                </Link>
+            </Button>
 
-            <Link
-                href="/student/dispense-requests/create"
-                class="border-b-2 border-transparent px-1 pb-3 text-sm text-muted-foreground transition-colors hover:border-muted-foreground hover:text-foreground"
-            >
-                Créer une demande
-            </Link>
+            <Button as-child
+                class="rounded-lg px-4 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+                <Link href="/student/dispense-requests/create">
+                    Créer une demande
+                </Link>
+            </Button>
         </nav>
 
         <!-- Liste des demandes -->
@@ -102,12 +101,9 @@ function getStatusClass(status: string): string {
 
             <!-- Une carte par demande -->
             <div v-if="dispenseRequests.length > 0" class="space-y-3">
-                <Link
-                    v-for="request in dispenseRequests"
-                    :key="request.id"
+                <Link v-for="request in dispenseRequests" :key="request.id"
                     :href="`/student/dispense-requests/${request.id}`"
-                    class="group flex flex-col gap-4 rounded-xl border bg-card p-5 transition-colors hover:border-primary/50 hover:bg-accent/40 sm:flex-row sm:items-center sm:justify-between"
-                >
+                    class="group flex flex-col gap-4 rounded-xl border bg-card p-5 transition-colors hover:border-primary/50 hover:bg-accent/40 sm:flex-row sm:items-center sm:justify-between">
                     <!-- Nom du cours -->
                     <div class="min-w-0">
                         <p class="text-base font-semibold">
@@ -120,19 +116,13 @@ function getStatusClass(status: string): string {
                     </div>
 
                     <!-- Statut et bouton -->
-                    <div
-                        class="flex flex-wrap items-center gap-3 sm:justify-end"
-                    >
-                        <Badge
-                            variant="outline"
-                            :class="getStatusClass(request.status)"
-                        >
+                    <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+                        <Badge variant="outline" :class="getStatusClass(request.status)">
                             {{ getStatusLabel(request.status) }}
                         </Badge>
 
                         <span
-                            class="inline-flex h-9 items-center justify-center rounded-md border bg-background px-4 text-sm font-medium transition-colors group-hover:bg-primary group-hover:text-primary-foreground"
-                        >
+                            class="inline-flex h-9 items-center justify-center rounded-md border bg-background px-4 text-sm font-medium transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                             Voir la demande
                         </span>
                     </div>
@@ -140,10 +130,7 @@ function getStatusClass(status: string): string {
             </div>
 
             <!-- Aucune demande -->
-            <div
-                v-else
-                class="rounded-xl border border-dashed p-10 text-center"
-            >
+            <div v-else class="rounded-xl border border-dashed p-10 text-center">
                 <h3 class="font-semibold">Vous n'avez pas encore de demande</h3>
 
                 <p class="mt-2 text-sm text-muted-foreground">
