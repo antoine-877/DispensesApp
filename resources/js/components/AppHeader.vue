@@ -76,13 +76,11 @@ const mainNavItems = computed<NavItem[]>(() => {
         });
     }
     if (['admin'].includes(auth.value.user?.role ?? '')) {
-        items.push(
-            {
-                title: 'Voir les demandes',
-                href: '/coordinator/dispense-requests',
-                icon: FileText,
-            },
-        );
+        items.push({
+            title: 'Voir les demandes',
+            href: '/coordinator/dispense-requests',
+            icon: FileText,
+        });
     }
 
     if (auth.value.user?.role === 'coordinator') {
