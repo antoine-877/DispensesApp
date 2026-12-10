@@ -24,19 +24,29 @@
             <div>
                 <h2 class="text-xl font-bold text-white">Liens utiles</h2>
 
-                <a href="https://ifosup.wavre.be/" target="_blank" rel="noopener noreferrer"
-                    class="mt-3 block text-sm text-orange-300 hover:underline">
+                <a
+                    href="https://ifosup.wavre.be/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mt-3 block text-sm text-orange-300 hover:underline"
+                >
                     Site de l'IFOSUP ↗
                 </a>
 
-                <a href="https://ifosup.wavre.be/contact" target="_blank" rel="noopener noreferrer"
-                    class="mt-2 block text-sm text-orange-300 hover:underline">
+                <a
+                    href="https://ifosup.wavre.be/contact"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mt-2 block text-sm text-orange-300 hover:underline"
+                >
                     Contacter l'établissement ↗
                 </a>
             </div>
         </div>
 
-        <div class="border-t border-white/10 py-5 text-center text-sm text-slate-300">
+        <div
+            class="border-t border-white/10 py-5 text-center text-sm text-slate-300"
+        >
             © {{ new Date().getFullYear() }} DispensesApp — IFOSUP Wavre
         </div>
     </footer>
