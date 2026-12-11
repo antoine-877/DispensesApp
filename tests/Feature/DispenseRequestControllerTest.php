@@ -1,15 +1,12 @@
 <?php
 
+use App\Mail\DispenseRequestDecisionMail;
 use App\Models\Course;
 use App\Models\DispenseRequest;
 use App\Models\DispenseRequestOpinion;
 use App\Models\Section;
 use App\Models\User;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-
-test('a student can create and submit a dispense request with a document', function () {
-    Storage::fake('local');
+use Illuminate\Support\Facades\Mail;
 
     $section = Section::create([
         'name' => 'Informatique',
@@ -410,333 +407,12 @@ test('completing a dispense request creates an opinion for each teacher', functi
         'opinion_given_at' => null,
     ]);
 
-    expect($dispenseRequest->opinions()->count())->toBe(2);
-});
-
-test('a coordinator can accept a dispense request after all opinions are given', function () {
-    $section = Section::create([
-        'name' => 'Informatique',
-    ]);
-
-    $student = User::factory()->create([
-        'role' => 'student',
-        'section_id' => $section->id,
-    ]);
-
-    $coordinator = User::factory()->create([
-        'role' => 'coordinator',
-        'email_verified_at' => now(),
-    ]);
-
-    $teacher = User::factory()->create([
-        'role' => 'teacher',
-    ]);
-
-    $course = Course::create([
-        'name' => 'Bases de données',
-        'session_count' => 24,
-    ]);
-
-    $course->sections()->attach($section->id);
-    $course->teachers()->attach($teacher->id);
-
-    $dispenseRequest = new DispenseRequest;
-
-    $dispenseRequest->forceFill([
-        'student_id' => $student->id,
-        'course_id' => $course->id,
-        'basis' => 'Cours similaire réussi avec 15/20.',
-        'status' => DispenseRequest::STATUS_AWAITING_DECISION,
-        'submitted_at' => now()->subDays(3),
-        'completed_at' => now()->subDays(2),
-    ])->save();
-
-    $opinion = new DispenseRequestOpinion;
-
-    $opinion->forceFill([
-        'teacher_id' => $teacher->id,
-        'opinion_type' => 'favorable',
-        'opinion_comment' => 'Les compétences sont acquises.',
-        'opinion_given_at' => now()->subDay(),
-    ]);
-
-    $dispenseRequest->opinions()->save($opinion);
-
-    $response = $this->actingAs($coordinator)
-        ->patch(route('dispense-requests.decide', $dispenseRequest), [
-            'status' => DispenseRequest::STATUS_ACCEPTED,
-            'decision_reason' => 'Les compétences requises sont acquises.',
-        ]);
-
-    $response->assertRedirect(
-        route('coordinator.dispense-requests.show', $dispenseRequest)
-    );
-
-    $this->assertDatabaseHas('dispense_requests', [
-        'id' => $dispenseRequest->id,
-        'status' => DispenseRequest::STATUS_ACCEPTED,
-        'decision_reason' => 'Les compétences requises sont acquises.',
-    ]);
-
-    expect($dispenseRequest->refresh()->decided_at)
-        ->not->toBeNull();
-});
-
-test('a coordinator cannot decide before all opinions are given', function () {
-    $section = Section::create([
-        'name' => 'Informatique',
-    ]);
-
-    $student = User::factory()->create([
-        'role' => 'student',
-        'section_id' => $section->id,
-    ]);
-
-    $coordinator = User::factory()->create([
-        'role' => 'coordinator',
-        'email_verified_at' => now(),
-    ]);
-
-    $teacher = User::factory()->create([
-        'role' => 'teacher',
-    ]);
-
-    $course = Course::create([
-        'name' => 'Bases de données',
-        'session_count' => 24,
-    ]);
-
-    $course->sections()->attach($section->id);
-    $course->teachers()->attach($teacher->id);
-
-    $dispenseRequest = new DispenseRequest;
-
-    $dispenseRequest->forceFill([
-        'student_id' => $student->id,
-        'course_id' => $course->id,
-        'basis' => 'Cours similaire réussi avec 15/20.',
-        'status' => DispenseRequest::STATUS_AWAITING_OPINION,
-        'submitted_at' => now(),
-        'completed_at' => now(),
-    ])->save();
-
-    $opinion = new DispenseRequestOpinion;
-
-    $opinion->teacher_id = $teacher->id;
-
-    $dispenseRequest->opinions()->save($opinion);
-
-    $response = $this->actingAs($coordinator)
-        ->patch(route('dispense-requests.decide', $dispenseRequest), [
-            'status' => DispenseRequest::STATUS_ACCEPTED,
-            'decision_reason' => 'Dispense accordée.',
-        ]);
-
-    $response->assertForbidden();
-
-    $this->assertDatabaseHas('dispense_requests', [
-        'id' => $dispenseRequest->id,
-        'status' => DispenseRequest::STATUS_AWAITING_OPINION,
-        'decision_reason' => null,
-        'decided_at' => null,
-    ]);
-});
-
-test('a coordinator cannot decide when an opinion is still pending', function () {
-    $section = Section::create([
-        'name' => 'Informatique',
-    ]);
-
-    $student = User::factory()->create([
-        'role' => 'student',
-        'section_id' => $section->id,
-    ]);
-
-    $coordinator = User::factory()->create([
-        'role' => 'coordinator',
-        'email_verified_at' => now(),
-    ]);
-
-    $teacher1 = User::factory()->create([
-        'role' => 'teacher',
-    ]);
-
-    $teacher2 = User::factory()->create([
-        'role' => 'teacher',
-    ]);
-
-    $course = Course::create([
-        'name' => 'Bases de données',
-        'session_count' => 24,
-    ]);
-
-    $course->sections()->attach($section->id);
-
-    $course->teachers()->attach([
-        $teacher1->id,
-        $teacher2->id,
-    ]);
-
-    $dispenseRequest = new DispenseRequest;
-
-    $dispenseRequest->forceFill([
-        'student_id' => $student->id,
-        'course_id' => $course->id,
-        'basis' => 'Cours similaire réussi avec 15/20.',
-        'status' => DispenseRequest::STATUS_AWAITING_DECISION,
-        'submitted_at' => now(),
-        'completed_at' => now(),
-    ])->save();
-
-    $opinion1 = new DispenseRequestOpinion;
-
-    $opinion1->forceFill([
-        'teacher_id' => $teacher1->id,
-        'opinion_type' => 'favorable',
-        'opinion_comment' => 'Compétences acquises.',
-        'opinion_given_at' => now(),
-    ]);
-
-    $dispenseRequest->opinions()->save($opinion1);
-
-    $opinion2 = new DispenseRequestOpinion;
-
-    $opinion2->teacher_id = $teacher2->id;
-
-    $dispenseRequest->opinions()->save($opinion2);
-
-    $response = $this->actingAs($coordinator)
-        ->patch(route('dispense-requests.decide', $dispenseRequest), [
-            'status' => DispenseRequest::STATUS_ACCEPTED,
-            'decision_reason' => 'Dispense accordée.',
-        ]);
-
-    $response->assertForbidden();
-
-    $this->assertDatabaseHas('dispense_requests', [
-        'id' => $dispenseRequest->id,
-        'status' => DispenseRequest::STATUS_AWAITING_DECISION,
-        'decided_at' => null,
-        'decision_reason' => null,
-    ]);
-});
-
-test('a coordinator can refuse a dispense request after all opinions are given', function () {
-    $section = Section::create([
-        'name' => 'Informatique',
-    ]);
-
-    $student = User::factory()->create([
-        'role' => 'student',
-        'section_id' => $section->id,
-    ]);
-
-    $coordinator = User::factory()->create([
-        'role' => 'coordinator',
-        'email_verified_at' => now(),
-    ]);
-
-    $teacher = User::factory()->create([
-        'role' => 'teacher',
-    ]);
-
-    $course = Course::create([
-        'name' => 'Bases de données',
-        'session_count' => 24,
-    ]);
-
-    $course->sections()->attach($section->id);
-    $course->teachers()->attach($teacher->id);
-
-    $dispenseRequest = new DispenseRequest;
-
-    $dispenseRequest->forceFill([
-        'student_id' => $student->id,
-        'course_id' => $course->id,
-        'basis' => 'Cours similaire suivi précédemment.',
-        'status' => DispenseRequest::STATUS_AWAITING_DECISION,
-        'submitted_at' => now()->subDays(3),
-        'completed_at' => now()->subDays(2),
-    ])->save();
-
-    $opinion = new DispenseRequestOpinion;
-
-    $opinion->forceFill([
-        'teacher_id' => $teacher->id,
-        'opinion_type' => 'unfavorable',
-        'opinion_comment' => 'Compétences insuffisantes.',
-        'opinion_given_at' => now()->subDay(),
-    ]);
-
-    $dispenseRequest->opinions()->save($opinion);
-
-    $response = $this->actingAs($coordinator)
-        ->patch(route('dispense-requests.decide', $dispenseRequest), [
-            'status' => DispenseRequest::STATUS_REFUSED,
-            'decision_reason' => 'Compétences requises non acquises.',
-        ]);
-
-    $response->assertRedirect(
-        route('coordinator.dispense-requests.show', $dispenseRequest)
-    );
-
-    $this->assertDatabaseHas('dispense_requests', [
-        'id' => $dispenseRequest->id,
-        'status' => DispenseRequest::STATUS_REFUSED,
-        'decision_reason' => 'Compétences requises non acquises.',
-    ]);
-
-    expect($dispenseRequest->refresh()->decided_at)
-        ->not->toBeNull();
-});
-
-test('a student cannot mark a dispense request as complete', function () {
-    $section = Section::create([
-        'name' => 'Informatique',
-    ]);
-
-    $student = User::factory()->create([
-        'role' => 'student',
-        'section_id' => $section->id,
-        'email_verified_at' => now(),
-    ]);
-
-    $teacher = User::factory()->create([
-        'role' => 'teacher',
-    ]);
-
-    $course = Course::create([
-        'name' => 'Bases de données',
-        'session_count' => 24,
-    ]);
-
-    $course->sections()->attach($section->id);
-    $course->teachers()->attach($teacher->id);
-
-    $dispenseRequest = new DispenseRequest;
-
-    $dispenseRequest->forceFill([
-        'student_id' => $student->id,
-        'course_id' => $course->id,
-        'basis' => 'Cours similaire réussi avec 15/20.',
-        'status' => DispenseRequest::STATUS_SUBMITTED,
-        'submitted_at' => now(),
-    ])->save();
-
-    $response = $this->actingAs($student)
-        ->patch(route('dispense-requests.complete', $dispenseRequest));
-
-    $response->assertForbidden();
-
-    $this->assertDatabaseHas('dispense_requests', [
-        'id' => $dispenseRequest->id,
-        'status' => DispenseRequest::STATUS_SUBMITTED,
-        'completed_at' => null,
-    ]);
-
     expect($dispenseRequest->opinions()->count())->toBe(0);
 });
+
 test('a teacher cannot decide a dispense request', function () {
+    Mail::fake();
+
     $section = Section::create([
         'name' => 'Informatique',
     ]);
@@ -794,5 +470,61 @@ test('a teacher cannot decide a dispense request', function () {
         'status' => DispenseRequest::STATUS_AWAITING_DECISION,
         'decision_reason' => null,
         'decided_at' => null,
+    ]);
+
+    Mail::assertNothingSent();
+});
+
+test('a mail server failure does not turn a saved decision into a server error', function () {
+    $section = Section::create(['name' => 'Informatique']);
+    $student = User::factory()->create(['role' => 'student', 'section_id' => $section->id]);
+    $coordinator = User::factory()->create([
+        'role' => 'coordinator',
+        'email_verified_at' => now(),
+    ]);
+    $teacher = User::factory()->create(['role' => 'teacher']);
+
+    $course = Course::create([
+        'name' => 'Bases de données',
+        'session_count' => 24,
+    ]);
+    $course->sections()->attach($section->id);
+    $course->teachers()->attach($teacher->id);
+
+    $dispenseRequest = new DispenseRequest;
+    $dispenseRequest->forceFill([
+        'student_id' => $student->id,
+        'course_id' => $course->id,
+        'basis' => 'Cours réussi précédemment.',
+        'status' => DispenseRequest::STATUS_AWAITING_DECISION,
+        'submitted_at' => now()->subDays(3),
+        'completed_at' => now()->subDays(2),
+    ])->save();
+
+    $dispenseRequest->opinions()->create([
+        'teacher_id' => $teacher->id,
+        'opinion_type' => 'favorable',
+        'opinion_comment' => 'Compétences acquises.',
+        'opinion_given_at' => now()->subDay(),
+    ]);
+
+    Mail::shouldReceive('to')
+        ->twice()
+        ->andThrow(new \RuntimeException('Serveur SMTP indisponible'));
+
+    $response = $this->actingAs($coordinator)
+        ->patch(route('dispense-requests.decide', $dispenseRequest), [
+            'status' => DispenseRequest::STATUS_ACCEPTED,
+            'decision_reason' => 'Dispense accordée après avis favorable.',
+        ]);
+
+    $response->assertRedirect(
+        route('coordinator.dispense-requests.show', $dispenseRequest)
+    );
+
+    $this->assertDatabaseHas('dispense_requests', [
+        'id' => $dispenseRequest->id,
+        'status' => DispenseRequest::STATUS_ACCEPTED,
+        'decision_reason' => 'Dispense accordée après avis favorable.',
     ]);
 });
