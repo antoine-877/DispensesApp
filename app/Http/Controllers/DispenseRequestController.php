@@ -182,7 +182,7 @@ class DispenseRequestController extends Controller
 
             'other_document_type' => [
                 Rule::requiredIf(
-                    fn () => in_array(
+                    fn() => in_array(
                         'other',
                         $request->input('document_types', [])
                     )
@@ -295,14 +295,14 @@ class DispenseRequestController extends Controller
                 foreach ($validated['documents_by_type'][$type] as $file) {
                     // Enregistrer le fichier sur le disque local.
                     $path = $file->store(
-                        'dispense-requests/'.$dispenseRequest->id,
+                        'dispense-requests/' . $dispenseRequest->id,
                         'local'
                     );
 
                     abort_if($path === false, 500);
 
                     $storedType = $type === 'other'
-                        ? 'other: '.$validated['other_document_type']
+                        ? 'other: ' . $validated['other_document_type']
                         : $type;
 
                     $dispenseRequest->documents()->create([
@@ -633,13 +633,13 @@ class DispenseRequestController extends Controller
                     $otherType = trim($validated['other_document_type'] ?? '');
 
                     $documentType = $otherType !== ''
-                        ? 'other: '.$otherType
+                        ? 'other: ' . $otherType
                         : 'other';
                 }
 
                 // Stocker le fichier sur le disque local.
                 $path = $file->store(
-                    'dispense-requests/'.$dispenseRequest->id,
+                    'dispense-requests/' . $dispenseRequest->id,
                     'local'
                 );
 
@@ -841,8 +841,8 @@ class DispenseRequestController extends Controller
                 return $teacher instanceof User
                     && $teacher->isTeacher()
                     && $teacher->taughtCourses()
-                        ->whereKey($dispenseRequest->course_id)
-                        ->exists();
+                    ->whereKey($dispenseRequest->course_id)
+                    ->exists();
             });
 
         $recipients = collect([$student])
