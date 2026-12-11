@@ -828,21 +828,46 @@ class DispenseRequestController extends Controller
 
         $dispenseRequest->refresh()->load('course');
 
-        $recipients = collect([$dispenseRequest->student()->firstOrFail()])
-            ->merge(
-                $dispenseRequest->opinions()
-                    ->whereNotNull('opinion_given_at')
-                    ->with('teacher')
-                    ->get()
-                    ->pluck('teacher')
-                    ->filter()
-            )
-            ->unique('email');
+        $student = $dispenseRequest->student()
+            ->where('role', 'student')
+            ->first();
+
+        $authorizedTeachers = $dispenseRequest->opinions()
+            ->whereNotNull('opinion_given_at')
+            ->with('teacher')
+            ->get()
+            ->pluck('teacher')
+            ->filter(function ($teacher) use ($dispenseRequest) {
+                return $teacher instanceof User
+                    && $teacher->isTeacher()
+                    && $teacher->taughtCourses()
+                        ->whereKey($dispenseRequest->course_id)
+                        ->exists();
+            });
+
+        $recipients = collect([$student])
+            ->merge($authorizedTeachers)
+            ->filter()
+            ->filter(function (User $recipient) {
+                $email = trim((string) $recipient->email);
+
+                return $email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL);
+            })
+            ->unique(function (User $recipient) {
+                return mb_strtolower(trim($recipient->email));
+            });
 
         foreach ($recipients as $recipient) {
-            Mail::to($recipient->email)->send(
-                new DispenseRequestDecisionMail($dispenseRequest)
-            );
+            try {
+                Mail::to($recipient->email)->send(
+                    new DispenseRequestDecisionMail($dispenseRequest)
+                );
+            } catch (\Throwable $exception) {
+                \Illuminate\Support\Facades\Log::warning(
+                    'Impossible d’envoyer le courriel de décision de dispense.',
+                    ['exception' => get_class($exception)]
+                );
+            }
         }
 
         return redirect()->route(
