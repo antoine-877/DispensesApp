@@ -45,7 +45,7 @@ class CourseController extends Controller
             ->get(['id', 'first_name', 'last_name']);
 
         $sections = Section::orderBy('name')
-            ->get(['id', 'name']);
+            ->get(['id', 'name', 'level']);
 
         return Inertia::render('Courses/Create', [
             'teachers' => $teachers,

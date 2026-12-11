@@ -20,7 +20,8 @@ class UserController extends Controller
      */
     public function index(Request $request): Response
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        $user = auth()->user();
+        abort_unless($user?->isCoordinator() || $user?->isAdmin(), 403);
 
         $validated = $request->validate(
             $this->userIndexRules(),
@@ -157,7 +158,8 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user): RedirectResponse
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        $currentUser = auth()->user();
+        abort_unless($currentUser?->isCoordinator() || $currentUser?->isAdmin(), 403);
 
         // Empêcher la modification de son propre compte.
         abort_unless($user->id !== auth()->id(), 403);

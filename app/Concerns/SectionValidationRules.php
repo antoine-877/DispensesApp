@@ -19,6 +19,11 @@ trait SectionValidationRules
                 'max:255',
                 Rule::unique(Section::class, 'name'),
             ],
+            'level' => [
+                'required',
+                'string',
+                'max:100',
+            ],
         ];
     }
 
@@ -34,6 +39,11 @@ trait SectionValidationRules
                 'max:255',
                 Rule::unique(Section::class, 'name')->ignore($section->id),
             ],
+            'level' => [
+                'required',
+                'string',
+                'max:100',
+            ],
         ];
     }
 
@@ -47,6 +57,9 @@ trait SectionValidationRules
             'name.string' => 'Le nom de la section doit être du texte.',
             'name.max' => 'Le nom de la section ne peut pas dépasser 255 caractères.',
             'name.unique' => 'Cette section existe déjà.',
+            'level.required' => 'Veuillez saisir le niveau ou le type de formation.',
+            'level.string' => 'Le niveau ou le type de formation doit être du texte.',
+            'level.max' => 'Le niveau ou le type de formation ne peut pas dépasser 100 caractères.',
         ];
     }
 }

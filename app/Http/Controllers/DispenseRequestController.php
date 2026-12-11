@@ -36,7 +36,6 @@ class DispenseRequestController extends Controller
 
         if ($user->isStudent()) {
             $query->where('student_id', $user->id);
-
         } elseif ($user->isTeacher()) {
             $query->whereHas('opinions', function ($query) use ($user) {
                 $query->where('teacher_id', $user->id);
@@ -54,10 +53,8 @@ class DispenseRequestController extends Controller
                     $query->where('teacher_id', $user->id);
                 },
             ]);
-
-        } elseif ($user->isCoordinator()) {
+        } elseif ($user->isCoordinator() || $user->isAdmin()) {
             $query->where('status', '!=', DispenseRequest::STATUS_DRAFT);
-
         } else {
             abort(403);
         }
@@ -83,7 +80,7 @@ class DispenseRequestController extends Controller
             ]);
         }
 
-        if ($user->isCoordinator()) {
+        if ($user->isCoordinator() || $user->isAdmin()) {
             return Inertia::render('Coordinator/DispenseRequests/Index', [
                 'dispenseRequests' => $dispenseRequests,
             ]);
@@ -255,7 +252,6 @@ class DispenseRequestController extends Controller
                 $dispenseRequest->student_id === $user->id,
                 403
             );
-
         } elseif ($user->isTeacher()) {
             abort_unless(
                 $dispenseRequest->opinions()
@@ -270,13 +266,11 @@ class DispenseRequestController extends Controller
                 DispenseRequest::STATUS_ACCEPTED,
                 DispenseRequest::STATUS_REFUSED,
             ], true), 403);
-
-        } elseif ($user->isCoordinator()) {
+        } elseif ($user->isCoordinator() || $user->isAdmin()) {
             abort_if(
                 $dispenseRequest->status === DispenseRequest::STATUS_DRAFT,
                 403
             );
-
         } else {
             abort(403);
         }
@@ -308,13 +302,13 @@ class DispenseRequestController extends Controller
         ];
 
         // Informations visibles par l'étudiant et la coordinatrice.
-        if ($user->isStudent() || $user->isCoordinator()) {
+        if ($user->isStudent() || $user->isCoordinator() || $user->isAdmin()) {
             $data['incomplete_reason'] = $dispenseRequest->incomplete_reason;
             $data['decision_reason'] = $dispenseRequest->decision_reason;
         }
 
         // Charger les avis pour le professeur et la coordinatrice.
-        if ($user->isTeacher() || $user->isCoordinator()) {
+        if ($user->isTeacher() || $user->isCoordinator() || $user->isAdmin()) {
             $opinions = $dispenseRequest->opinions();
 
             if ($user->isTeacher()) {

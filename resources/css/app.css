@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Roboto:wght@300;400;700;900&display=swap');
+
 @import 'tailwindcss';
 
 @import 'tw-animate-css';
@@ -12,6 +14,7 @@
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-heading: 'Poppins', ui-sans-serif, sans-serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -95,6 +98,345 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.87 0 0);
+}
+
+.app-theme {
+    --background: #f8f8f8;
+    --foreground: #1e2d55;
+    --card: #ffffff;
+    --card-foreground: #1e2d55;
+    --popover: #ffffff;
+    --popover-foreground: #1e2d55;
+    --primary: #1e2d55;
+    --primary-foreground: #ffffff;
+    --secondary: #e6e6e6;
+    --secondary-foreground: #1e2d55;
+    --muted: #f8f8f8;
+    --muted-foreground: #666666;
+    --accent: #e3f2f1;
+    --accent-foreground: #0d7377;
+    --destructive: #e52e45;
+    --destructive-foreground: #ffffff;
+    --border: #e6e6e6;
+    --input: #e6e6e6;
+    --ring: #0d7377;
+    --sidebar: #1e2d55;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #62bfc1;
+    --sidebar-primary-foreground: #1e2d55;
+    --sidebar-accent: #0d7377;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #34446a;
+    --sidebar-ring: #62bfc1;
+    --brand-success-surface: #e3f2f1;
+    --brand-success-foreground: #0d7377;
+    --brand-warning-surface: #fff2cf;
+    --brand-warning-foreground: #1e2d55;
+    --brand-danger-surface: #ffebed;
+    --brand-danger-foreground: #d3243a;
+    --brand-info-surface: #e3f2f1;
+    --brand-info-foreground: #0d7377;
+    --brand-legacy-action: #1e2d55;
+    --brand-success-action: #0d7377;
+    --chart-1: #1e2d55;
+    --chart-2: #0d7377;
+    --chart-3: #f2ae35;
+    --chart-4: #e52e45;
+    --chart-5: #62bfc1;
+    color-scheme: light;
+    font-family: 'Roboto', ui-sans-serif, sans-serif;
+}
+
+.dark .app-theme {
+    --background: #101a2d;
+    --foreground: #f8f8f8;
+    --card: #18243a;
+    --card-foreground: #f8f8f8;
+    --popover: #18243a;
+    --popover-foreground: #f8f8f8;
+    --primary: #62bfc1;
+    --primary-foreground: #102033;
+    --secondary: #263650;
+    --secondary-foreground: #f8f8f8;
+    --muted: #202e45;
+    --muted-foreground: #b8c2d5;
+    --accent: #203c4a;
+    --accent-foreground: #8bd5d3;
+    --destructive: #e52e45;
+    --destructive-foreground: #ffffff;
+    --border: #31425d;
+    --input: #31425d;
+    --ring: #62bfc1;
+    --sidebar: #1e2d55;
+    --sidebar-foreground: #f8f8f8;
+    --sidebar-primary: #62bfc1;
+    --sidebar-primary-foreground: #102033;
+    --sidebar-accent: #0d7377;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #34446a;
+    --sidebar-ring: #62bfc1;
+    --brand-success-surface: #193d40;
+    --brand-success-foreground: #8bd5d3;
+    --brand-warning-surface: #43391c;
+    --brand-warning-foreground: #ffd579;
+    --brand-danger-surface: #49232c;
+    --brand-danger-foreground: #ff9eaa;
+    --brand-info-surface: #193d40;
+    --brand-info-foreground: #8bd5d3;
+    --brand-legacy-action: #0d7377;
+    --brand-success-action: #0d7377;
+    --chart-1: #8fa5da;
+    --chart-2: #8bd5d3;
+    --chart-3: #ffd579;
+    --chart-4: #ff9eaa;
+    --chart-5: #62bfc1;
+    color-scheme: dark;
+}
+
+.app-theme :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--foreground);
+    font-family: 'Poppins', ui-sans-serif, sans-serif;
+}
+
+.app-theme footer :is(h1, h2, h3, h4, h5, h6) {
+    color: inherit;
+}
+
+.app-theme [class~='font-sans'] {
+    font-family: 'Roboto', ui-sans-serif, sans-serif;
+}
+
+@layer utilities {
+    .app-theme [class~='bg-white'],
+    .app-theme [class~='bg-gray-50'] {
+        background-color: var(--card);
+    }
+
+    .app-theme [class~='bg-gray-100'],
+    .app-theme [class~='bg-gray-200'] {
+        background-color: var(--muted);
+    }
+
+    .app-theme [class~='text-gray-900'],
+    .app-theme [class~='text-gray-800'],
+    .app-theme [class~='text-gray-700'] {
+        color: var(--foreground);
+    }
+
+    .app-theme [class~='text-gray-600'],
+    .app-theme [class~='text-gray-500'],
+    .app-theme [class~='text-gray-400'] {
+        color: var(--muted-foreground);
+    }
+
+    .app-theme [class~='border-gray-50'],
+    .app-theme [class~='border-gray-100'],
+    .app-theme [class~='border-gray-200'],
+    .app-theme [class~='border-gray-300'] {
+        border-color: var(--border);
+    }
+
+    .app-theme [class~='text-neutral-900'],
+    .app-theme [class~='text-neutral-800'],
+    .app-theme [class~='text-neutral-700'],
+    .app-theme [class~='text-black'] {
+        color: var(--foreground);
+    }
+
+    .app-theme [class~='text-neutral-600'],
+    .app-theme [class~='text-neutral-500'],
+    .app-theme [class~='text-neutral-400'],
+    .app-theme [class~='text-slate-500'] {
+        color: var(--muted-foreground);
+    }
+
+    .app-theme [class~='bg-neutral-100'] {
+        background-color: var(--muted);
+    }
+
+    .app-theme [class~='bg-neutral-200'],
+    .dark .app-theme [class~='dark:bg-neutral-700'] {
+        background-color: var(--secondary);
+    }
+
+    .dark .app-theme [class~='dark:bg-neutral-800'] {
+        background-color: var(--accent);
+    }
+
+    .dark .app-theme [class~='dark:text-neutral-100'] {
+        color: var(--accent-foreground);
+    }
+
+    .app-theme [class~='text-blue-600'],
+    .app-theme [class~='text-blue-700'],
+    .app-theme [class~='text-blue-800'] {
+        color: var(--accent-foreground);
+    }
+
+    .app-theme [class~='bg-blue-50'],
+    .app-theme [class~='bg-blue-100'] {
+        background-color: var(--brand-info-surface);
+    }
+
+    .app-theme [class~='bg-blue-600'],
+    .app-theme [class~='bg-blue-700'],
+    .app-theme [class~='bg-blue-800'],
+    .app-theme [class~='bg-blue-900'],
+    .app-theme [class~='bg-orange-600'],
+    .app-theme [class~='bg-orange-700'] {
+        background-color: var(--brand-legacy-action);
+    }
+
+    .app-theme [class~='border-blue-600'] {
+        border-color: var(--primary);
+    }
+
+    .app-theme [class~='border-blue-200'] {
+        border-color: var(--accent-foreground);
+    }
+
+    .app-theme [class~='focus:ring-blue-500']:focus {
+        --tw-ring-color: var(--ring);
+    }
+
+    .app-theme [class~='focus:border-blue-500']:focus {
+        border-color: var(--ring);
+    }
+
+    .app-theme [class~='text-green-600'],
+    .app-theme [class~='text-green-700'],
+    .app-theme [class~='text-green-800'],
+    .app-theme [class~='text-green-900'] {
+        color: var(--brand-success-foreground);
+    }
+
+    .app-theme [class~='bg-green-50'],
+    .app-theme [class~='bg-green-100'] {
+        background-color: var(--brand-success-surface);
+    }
+
+    .app-theme [class~='bg-green-600'],
+    .app-theme [class~='bg-green-700'] {
+        background-color: var(--brand-success-action);
+    }
+
+    .app-theme [class~='text-purple-600'],
+    .app-theme [class~='text-purple-700'],
+    .app-theme [class~='text-purple-800'],
+    .app-theme [class~='text-purple-900'],
+    .app-theme [class~='text-violet-600'],
+    .app-theme [class~='text-violet-700'],
+    .app-theme [class~='text-violet-800'] {
+        color: var(--brand-info-foreground);
+    }
+
+    .app-theme [class~='bg-purple-50'],
+    .app-theme [class~='bg-purple-100'],
+    .app-theme [class~='bg-purple-900'],
+    .app-theme [class~='bg-violet-50'],
+    .app-theme [class~='bg-violet-100'] {
+        background-color: var(--brand-info-surface);
+    }
+
+    .dark .app-theme [class~='dark:bg-purple-900'],
+    .dark .app-theme [class~='dark:bg-purple-900/40'],
+    .dark .app-theme [class~='dark:bg-purple-950'],
+    .dark .app-theme [class~='dark:bg-violet-950'],
+    .dark .app-theme [class~='dark:bg-blue-900'],
+    .dark .app-theme [class~='dark:bg-blue-900/40'],
+    .dark .app-theme [class~='dark:bg-blue-950'] {
+        background-color: var(--brand-info-surface);
+    }
+
+    .app-theme [class~='text-orange-700'],
+    .app-theme [class~='text-orange-800'],
+    .app-theme [class~='text-orange-900'],
+    .app-theme [class~='text-yellow-700'],
+    .app-theme [class~='text-yellow-800'],
+    .app-theme [class~='text-amber-700'],
+    .app-theme [class~='text-amber-800'] {
+        color: var(--brand-warning-foreground);
+    }
+
+    .app-theme [class~='bg-orange-50'],
+    .app-theme [class~='bg-orange-100'],
+    .app-theme [class~='bg-yellow-50'],
+    .app-theme [class~='bg-yellow-100'],
+    .app-theme [class~='bg-amber-50'],
+    .app-theme [class~='bg-amber-100'] {
+        background-color: var(--brand-warning-surface);
+    }
+
+    .dark .app-theme [class~='dark:bg-orange-900'],
+    .dark .app-theme [class~='dark:bg-orange-900/40'],
+    .dark .app-theme [class~='dark:bg-orange-950'],
+    .dark .app-theme [class~='dark:bg-amber-950'] {
+        background-color: var(--brand-warning-surface);
+    }
+
+    .app-theme [class~='border-orange-200'],
+    .app-theme [class~='border-yellow-200'],
+    .app-theme [class~='border-amber-200'] {
+        border-color: var(--brand-warning-foreground);
+    }
+
+    .app-theme [class~='text-red-600'],
+    .app-theme [class~='text-red-700'],
+    .app-theme [class~='text-red-800'],
+    .app-theme [class~='text-red-900'] {
+        color: var(--brand-danger-foreground);
+    }
+
+    .app-theme [class~='bg-red-50'],
+    .app-theme [class~='bg-red-100'] {
+        background-color: var(--brand-danger-surface);
+    }
+
+    .dark .app-theme [class~='dark:bg-red-900'],
+    .dark .app-theme [class~='dark:bg-red-900/40'],
+    .dark .app-theme [class~='dark:bg-red-950'] {
+        background-color: var(--brand-danger-surface);
+    }
+
+    .app-theme [class~='border-red-200'] {
+        border-color: var(--destructive);
+    }
+
+    .dark .app-theme [class~='dark:bg-green-900/40'],
+    .dark .app-theme [class~='dark:bg-green-950'] {
+        background-color: var(--brand-success-surface);
+    }
+
+    .dark .app-theme [class~='dark:text-neutral-300'] {
+        color: var(--muted-foreground);
+    }
+
+    .dark .app-theme [class~='dark:text-blue-300'],
+    .dark .app-theme [class~='dark:text-purple-300'],
+    .dark .app-theme [class~='dark:text-violet-300'] {
+        color: var(--brand-info-foreground);
+    }
+
+    .dark .app-theme [class~='dark:text-green-300'] {
+        color: var(--brand-success-foreground);
+    }
+
+    .dark .app-theme [class~='dark:text-orange-300'],
+    .dark .app-theme [class~='dark:text-amber-300'] {
+        color: var(--brand-warning-foreground);
+    }
+
+    .dark .app-theme [class~='dark:text-red-300'] {
+        color: var(--brand-danger-foreground);
+    }
+
+    .dark .app-theme [class~='dark:hover:bg-red-950']:hover {
+        background-color: var(--brand-danger-surface);
+    }
+
+    .app-theme input:is([type='checkbox'], [type='radio']) {
+        accent-color: var(--primary);
+    }
 }
 
 .dark {

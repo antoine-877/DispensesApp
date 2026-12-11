@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
-
-const name = usePage().props.name;
+withDefaults(
+    defineProps<{
+        size?: 'normal' | 'large';
+    }>(),
+    {
+        size: 'normal',
+    },
+);
 </script>
 
 <template>
@@ -10,7 +15,8 @@ const name = usePage().props.name;
         <img
             src="/images/logo_superieur.svg"
             alt="Logo IFOSUP"
-            class="h-10 w-auto object-contain"
+            class="w-auto object-contain"
+            :class="size === 'large' ? 'h-16' : 'h-12'"
         />
 
         <span class="text-xs text-slate-500 dark:text-slate-400">

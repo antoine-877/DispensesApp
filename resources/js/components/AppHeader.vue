@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { BookOpen, Folder, LayoutGrid, Menu, Search } from '@lucide/vue';
+import {
+    BookOpen,
+    FileText,
+    Folder,
+    LayoutGrid,
+    Menu,
+    Search,
+    Users,
+    Waypoints,
+} from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
@@ -53,13 +62,36 @@ const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
 const activeItemStyles =
     'text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
+const mainNavItems = computed<NavItem[]>(() => {
+    const items: NavItem[] = [
+        { title: 'Accueil', href: '/' },
+        { title: 'Mon espace', href: dashboard(), icon: LayoutGrid },
+    ];
+
+    if (['admin', 'coordinator'].includes(auth.value.user?.role ?? '')) {
+        items.push({
+            title: 'Liste des utilisateurs',
+            href: '/coordinator/users',
+            icon: Users,
+        });
+    }
+    if (['admin'].includes(auth.value.user?.role ?? '')) {
+        items.push({
+            title: 'Voir les demandes',
+            href: '/coordinator/dispense-requests',
+            icon: FileText,
+        });
+    }
+
+    if (auth.value.user?.role === 'coordinator') {
+        items.push(
+            { title: 'Cours', href: '/courses', icon: BookOpen },
+            { title: 'Sections', href: '/sections', icon: Waypoints },
+        );
+    }
+
+    return items;
+});
 
 const rightNavItems: NavItem[] = [
     {
@@ -73,9 +105,11 @@ const rightNavItems: NavItem[] = [
 <template>
     <div>
         <div class="border-b border-sidebar-border/80">
-            <div class="mx-auto flex h-16 items-center px-4 md:max-w-7xl">
+            <div
+                class="mx-auto flex min-h-16 items-center px-4 py-[30px] sm:px-8 md:max-w-7xl"
+            >
                 <!-- Mobile Menu -->
-                <div class="lg:hidden">
+                <div class="xl:hidden">
                     <Sheet>
                         <SheetTrigger :as-child="true">
                             <Button
@@ -146,21 +180,17 @@ const rightNavItems: NavItem[] = [
                 </Link>
 
                 <div class="ml-auto flex items-center space-x-2">
-                    <nav class="ml-8 hidden items-center gap-6 lg:flex">
-                        <!-- Accueil -->
+                    <nav
+                        class="ml-6 hidden items-center gap-4 xl:flex 2xl:ml-8 2xl:gap-6"
+                    >
                         <Link
-                            href="/"
-                            class="text-sm font-medium text-white transition-colors hover:text-gray-400"
+                            v-for="item in mainNavItems"
+                            :key="item.title"
+                            :href="item.href"
+                            class="text-sm font-medium text-foreground transition-colors hover:text-muted-foreground"
+                            :class="whenCurrentUrl(item.href, activeItemStyles)"
                         >
-                            Accueil
-                        </Link>
-
-                        <!-- Espace personnel -->
-                        <Link
-                            :href="dashboard()"
-                            class="text-sm font-medium text-white transition-colors hover:text-gray-400"
-                        >
-                            Mon espace
+                            {{ item.title }}
                         </Link>
                     </nav>
                     <DropdownMenu>
@@ -199,7 +229,7 @@ const rightNavItems: NavItem[] = [
             class="flex w-full border-b border-sidebar-border/70"
         >
             <div
-                class="mx-auto flex h-12 w-full items-center justify-start px-4 text-neutral-500 md:max-w-7xl"
+                class="mx-auto flex h-12 w-full items-center justify-start overflow-x-auto px-4 text-neutral-500 sm:px-8 md:max-w-7xl"
             >
                 <Breadcrumbs :breadcrumbs="breadcrumbs" />
             </div>

@@ -192,6 +192,28 @@ php artisan test --coverage
 
 ---
 
+## 8. Fonctionnalités de l'application
+
+### 8.1. Navigation par rôle
+
+- Les administrateurs et coordinatrices accèdent à la liste des utilisateurs et à la liste des demandes de dispense depuis la navigation principale.
+- La coordinatrice dispose également des entrées **Cours** et **Sections** pour gérer le catalogue.
+- Sur téléphone et tablette, les entrées sont accessibles depuis le menu latéral. Le lien vers le dépôt GitHub n'est pas affiché dans la sidebar.
+
+### 8.2. Gestion des cours et des sections
+
+- La coordinatrice peut consulter et créer des cours et des sections.
+- Lors de la création d'un cours, elle peut rechercher les professeurs et les sections, puis en associer plusieurs au cours.
+- Une section comprend un nom et un niveau ou une filière, par exemple **Bac** ou **BES**.
+
+### 8.3. Présentation et thèmes
+
+- L'interface applicative est responsive et utilise la charte IFOSUP définie ci-dessous.
+- Les thèmes clair et sombre sont disponibles dans les préférences d'apparence; le mode système suit le réglage de l'appareil.
+- Les titres utilisent Poppins et le texte courant Roboto. Les espaces de sécurité autour des en-têtes et les dimensions du logo sont gérés par les layouts partagés.
+
+---
+
 # Charte graphique — IFOSUP Wavre
 
 ## 1. Palette de couleurs
