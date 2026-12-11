@@ -9,9 +9,9 @@ import { store } from '@/routes/password/confirm';
 
 defineOptions({
     layout: {
-        title: 'Confirm password',
+        title: 'Confirmez le mot de passe',
         description:
-            'This is a secure area of the application. Please confirm your password before continuing.',
+            'Vous accédez à une partie sécurisée du site, veuillez confirmez votre mot de passe pour continuer',
     },
 });
 </script>
@@ -26,7 +26,7 @@ defineOptions({
     >
         <div class="space-y-6">
             <div class="grid gap-2">
-                <Label htmlFor="password">Mots de Passe</Label>
+                <Label htmlFor="password">Mot de Passe</Label>
                 <PasswordInput
                     id="password"
                     name="password"

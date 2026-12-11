@@ -73,20 +73,25 @@ function getStatusClass(status: string): string {
         </div>
 
         <!-- Navigation de la page -->
-        <nav class="flex items-center gap-6 border-b">
-            <Link
-                href="/student/dispense-requests"
-                class="border-b-2 border-primary px-1 pb-3 text-sm font-medium text-primary"
+        <nav class="flex flex-wrap items-center gap-3 border-b pb-4">
+            <Button
+                as-child
+                variant="outline"
+                class="rounded-lg border-primary/30 bg-card px-4 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary hover:bg-primary/5 hover:shadow-md"
             >
-                Voir mes demandes
-            </Link>
+                <Link href="/student/dispense-requests">
+                    Voir mes demandes
+                </Link>
+            </Button>
 
-            <Link
-                href="/student/dispense-requests/create"
-                class="border-b-2 border-transparent px-1 pb-3 text-sm text-muted-foreground transition-colors hover:border-muted-foreground hover:text-foreground"
+            <Button
+                as-child
+                class="rounded-lg px-4 py-2 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
             >
-                Créer une demande
-            </Link>
+                <Link href="/student/dispense-requests/create">
+                    Créer une demande
+                </Link>
+            </Button>
         </nav>
 
         <!-- Liste des demandes -->

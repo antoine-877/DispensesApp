@@ -88,7 +88,7 @@ test('a student can upload a document to an editable request', function ($status
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $this->dispenseRequest)
+        route('student.dispense-requests.show', $this->dispenseRequest)
     );
 
     $document = $this->dispenseRequest->documents()->firstOrFail();
@@ -96,7 +96,6 @@ test('a student can upload a document to an editable request', function ($status
     expect($document->type)->toBe('transcript');
 
     Storage::disk('local')->assertExists($document->file_path);
-
 })->with([
     'draft',
     'incomplete',
@@ -167,7 +166,6 @@ test('an authorized user can download a document', function ($actor) {
     $this->actingAs($this->{$actor})
         ->get(route('documents.download', $document))
         ->assertDownload();
-
 })->with([
     'student',
     'teacher',
@@ -193,7 +191,6 @@ test('an unauthorized user cannot download a document', function ($actor) {
     $this->actingAs($this->{$actor})
         ->get(route('documents.download', $document))
         ->assertForbidden();
-
 })->with([
     'otherStudent',
     'otherTeacher',
@@ -207,7 +204,7 @@ test('a student can delete a document from a draft request', function () {
     $this->actingAs($this->student)
         ->delete(route('documents.destroy', $document))
         ->assertRedirect(
-            route('dispense-requests.show', $this->dispenseRequest)
+            route('student.dispense-requests.show', $this->dispenseRequest)
         );
 
     $this->assertDatabaseMissing('documents', [

@@ -6,7 +6,6 @@ use App\Mail\DispenseRequestDecisionMail;
 use App\Models\Course;
 use App\Models\DispenseRequest;
 use App\Models\DispenseRequestOpinion;
-use App\Models\Document;
 use App\Models\Section;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -15,12 +14,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DispenseRequestController extends Controller
 {
+    use DispenseRequestValidationRules;
+
     /**
      * Afficher les demandes selon le rôle de l'utilisateur.
      */
@@ -511,68 +511,10 @@ class DispenseRequestController extends Controller
             DispenseRequest::STATUS_INCOMPLETE,
         ], true), 403);
 
-        $validated = $request->validate([
-            'section_id' => [
-                'required',
-                'integer',
-                'exists:sections,id',
-            ],
-
-            'course_id' => [
-                'required',
-                'integer',
-                'exists:courses,id',
-            ],
-
-            'basis' => [
-                'required',
-                'in:formation,experience,autre',
-            ],
-
-            'delete_document_ids' => [
-                'nullable',
-                'array',
-            ],
-
-            'delete_document_ids.*' => [
-                'integer',
-                'distinct',
-            ],
-
-            'documents_by_type' => [
-                'nullable',
-                'array',
-            ],
-
-            'documents_by_type.*' => [
-                'nullable',
-                'array',
-            ],
-
-            'documents_by_type.*.*' => [
-                'file',
-                'mimes:pdf,jpg,jpeg,png',
-                'max:10240',
-            ],
-
-            'other_document_type' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-        ], [
-            'section_id.required' => 'Veuillez sélectionner une section.',
-            'section_id.exists' => 'La section sélectionnée est invalide.',
-
-            'course_id.required' => 'Veuillez sélectionner un cours.',
-            'course_id.exists' => 'Le cours sélectionné est invalide.',
-
-            'basis.required' => 'Veuillez sélectionner une base pour votre demande.',
-            'basis.in' => 'La base sélectionnée est invalide.',
-
-            'documents_by_type.*.*.mimes' => 'Les fichiers doivent être au format PDF, JPG ou PNG.',
-            'documents_by_type.*.*.max' => 'Chaque fichier ne peut pas dépasser 10 Mo.',
-        ]);
+        $validated = $request->validate(
+            $this->dispenseRequestUpdateRules(),
+            $this->dispenseRequestValidationMessages()
+        );
 
         // Vérifier que le cours appartient à la section choisie.
         $courseBelongsToSection = Course::whereKey($validated['course_id'])
@@ -716,14 +658,10 @@ class DispenseRequestController extends Controller
             403
         );
 
-        $validated = $request->validate([
-            'incomplete_reason' => [
-                'required',
-                'string',
-            ],
-        ], [
-            'incomplete_reason.required' => 'Veuillez préciser les éléments manquants.',
-        ]);
+        $validated = $request->validate(
+            $this->dispenseRequestIncompleteRules(),
+            $this->dispenseRequestValidationMessages()
+        );
 
         $dispenseRequest->forceFill([
             'status' => DispenseRequest::STATUS_INCOMPLETE,
@@ -796,21 +734,10 @@ class DispenseRequestController extends Controller
 
         abort_unless($user instanceof User && $user->isCoordinator(), 403);
 
-        $validated = $request->validate([
-            'status' => [
-                'required',
-                'in:accepted,refused',
-            ],
-
-            'decision_reason' => [
-                'required',
-                'string',
-            ],
-        ], [
-            'status.required' => 'Veuillez sélectionner une décision.',
-            'status.in' => 'La décision sélectionnée est invalide.',
-            'decision_reason.required' => 'Veuillez expliquer votre décision.',
-        ]);
+        $validated = $request->validate(
+            $this->dispenseRequestDecisionRules(),
+            $this->dispenseRequestValidationMessages()
+        );
 
         $updated = DispenseRequest::whereKey($dispenseRequest->id)
             ->where('status', DispenseRequest::STATUS_AWAITING_DECISION)

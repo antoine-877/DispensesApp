@@ -69,18 +69,18 @@ const mainNavItems = computed<NavItem[]>(() => {
     ];
 
     if (['admin', 'coordinator'].includes(auth.value.user?.role ?? '')) {
-        items.push(
-            {
-                title: 'Liste des utilisateurs',
-                href: '/coordinator/users',
-                icon: Users,
-            },
-            {
-                title: 'Voir les demandes',
-                href: '/coordinator/dispense-requests',
-                icon: FileText,
-            },
-        );
+        items.push({
+            title: 'Liste des utilisateurs',
+            href: '/coordinator/users',
+            icon: Users,
+        });
+    }
+    if (['admin'].includes(auth.value.user?.role ?? '')) {
+        items.push({
+            title: 'Voir les demandes',
+            href: '/coordinator/dispense-requests',
+            icon: FileText,
+        });
     }
 
     if (auth.value.user?.role === 'coordinator') {

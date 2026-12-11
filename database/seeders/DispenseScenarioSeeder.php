@@ -89,7 +89,7 @@ class DispenseScenarioSeeder extends Seeder
         $user = User::firstOrNew(['email' => $email]);
 
         if (! $user->exists) {
-            $user->password = 'password';
+            $user->password = 'Password1';
             $user->email_verified_at = now();
         }
 

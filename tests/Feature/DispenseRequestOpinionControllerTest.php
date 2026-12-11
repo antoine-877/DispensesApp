@@ -53,7 +53,7 @@ test('a teacher can give a favorable opinion', function () {
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('teacher.dispense-requests.show', $dispenseRequest)
     );
 
     $this->assertDatabaseHas('dispense_request_opinions', [
@@ -113,7 +113,7 @@ test('a teacher can give an unfavorable opinion', function () {
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('teacher.dispense-requests.show', $dispenseRequest)
     );
 
     $this->assertDatabaseHas('dispense_request_opinions', [
@@ -173,7 +173,7 @@ test('a teacher can give a conditional opinion', function () {
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('teacher.dispense-requests.show', $dispenseRequest)
     );
 
     $this->assertDatabaseHas('dispense_request_opinions', [
@@ -245,7 +245,7 @@ test('a dispense request remains awaiting opinion when another opinion is pendin
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('teacher.dispense-requests.show', $dispenseRequest)
     );
 
     $this->assertDatabaseHas('dispense_request_opinions', [
@@ -327,7 +327,7 @@ test('a dispense request becomes awaiting decision after the last opinion', func
         ]);
 
     $response->assertRedirect(
-        route('dispense-requests.show', $dispenseRequest)
+        route('teacher.dispense-requests.show', $dispenseRequest)
     );
 
     expect($opinion2->refresh()->opinion_given_at)
@@ -467,7 +467,7 @@ test('a teacher cannot submit the same opinion twice', function () {
             'opinion_comment' => 'Les compétences sont acquises.',
         ])
         ->assertRedirect(
-            route('dispense-requests.show', $dispenseRequest)
+            route('teacher.dispense-requests.show', $dispenseRequest)
         );
 
     $response = $this->actingAs($teacher1)
