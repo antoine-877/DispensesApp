@@ -57,18 +57,53 @@ test('a coordinator cannot change their own privileges', function () {
     $this->assertDatabaseHas('users', ['id' => $coordinator->id, 'role' => 'coordinator']);
 });
 
+test('a coordinator cannot change another coordinator role', function () {
+    $coordinator = User::factory()->coordinator()->create();
+    $otherCoordinator = User::factory()->coordinator()->create();
+
+    $this->actingAs($coordinator)
+        ->put(route('coordinator.users.update', $otherCoordinator), [
+            'role' => 'teacher',
+        ])
+        ->assertNotFound();
+
+    $this->assertDatabaseHas('users', [
+        'id' => $otherCoordinator->id,
+        'role' => 'coordinator',
+    ]);
+});
+
 test('an administrator can assign admin and coordinator roles', function (string $role) {
     $admin = User::factory()->create(['role' => 'admin']);
-    $user = User::factory()->create(['role' => 'student']);
+    $user = User::factory()->create([
+        'role' => 'student',
+        'first_name' => 'Alice',
+        'last_name' => 'Martin',
+        'email' => 'alice@example.test',
+        'address' => 'Adresse initiale',
+        'phone' => '0470000000',
+    ]);
 
     $this->actingAs($admin)
-        ->put(route('admin.users.update-role', $user), ['role' => $role])
+        ->put(route('admin.users.update-role', $user), [
+            'role' => $role,
+            'first_name' => 'Prénom falsifié',
+            'last_name' => 'Nom falsifié',
+            'email' => 'modifie@example.test',
+            'address' => 'Adresse falsifiée',
+            'phone' => '0499999999',
+        ])
         ->assertRedirect(route('admin.users.index'));
 
     $this->assertDatabaseHas('users', [
         'id' => $user->id,
         'role' => $role,
         'section_id' => null,
+        'first_name' => 'Alice',
+        'last_name' => 'Martin',
+        'email' => 'alice@example.test',
+        'address' => 'Adresse initiale',
+        'phone' => '0470000000',
     ]);
 })->with(['admin', 'coordinator']);
 
@@ -82,11 +117,13 @@ test('an administrator can assign other permitted operational roles', function (
 
     $this->actingAs($admin)
         ->put(route('coordinator.users.update', $student), [
-            'first_name' => $student->first_name,
-            'last_name' => $student->last_name,
-            'email' => $student->email,
+            'first_name' => 'Prénom falsifié',
+            'last_name' => 'Nom falsifié',
+            'email' => 'modifie@example.test',
             'role' => 'teacher',
             'section_id' => $section->id,
+            'address' => 'Adresse falsifiée',
+            'phone' => '0499999999',
         ])
         ->assertRedirect(route('coordinator.users.index'));
 
@@ -94,6 +131,11 @@ test('an administrator can assign other permitted operational roles', function (
         'id' => $student->id,
         'role' => 'teacher',
         'section_id' => null,
+        'first_name' => $student->first_name,
+        'last_name' => $student->last_name,
+        'email' => $student->email,
+        'address' => $student->address,
+        'phone' => $student->phone,
     ]);
 });
 
@@ -106,6 +148,20 @@ test('an administrator can change a user role back according to the role rules',
         ->assertRedirect(route('admin.users.index'));
 
     $this->assertDatabaseHas('users', ['id' => $user->id, 'role' => 'coordinator']);
+});
+
+test('only an administrator can change a coordinator role', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $coordinator = User::factory()->coordinator()->create();
+
+    $this->actingAs($admin)
+        ->put(route('admin.users.update-role', $coordinator), ['role' => 'admin'])
+        ->assertRedirect(route('admin.users.index'));
+
+    $this->assertDatabaseHas('users', [
+        'id' => $coordinator->id,
+        'role' => 'admin',
+    ]);
 });
 
 test('an administrator cannot change their own role', function () {

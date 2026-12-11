@@ -43,6 +43,11 @@ beforeEach(function () {
         'email_verified_at' => now(),
     ]);
 
+    $this->admin = User::factory()->create([
+        'role' => 'admin',
+        'email_verified_at' => now(),
+    ]);
+
     $this->course = Course::create([
         'name' => 'Bases de données',
         'session_count' => 24,
@@ -170,6 +175,7 @@ test('an authorized user can download a document', function ($actor) {
     'student',
     'teacher',
     'coordinator',
+    'admin',
 ]);
 
 // TESTS 9 ET 10 : TÉLÉCHARGEMENTS INTERDITS

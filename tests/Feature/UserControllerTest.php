@@ -3,23 +3,41 @@
 use App\Models\Section;
 use App\Models\User;
 
-test('a coordinator can update a student profile and assign an allowed role', function () {
+test('the coordinator user list includes the signed-in coordinator', function () {
+    $coordinator = User::factory()->coordinator()->create();
+
+    $this->actingAs($coordinator)
+        ->get(route('coordinator.users.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Coordinator/UserList/Index')
+            ->where('users.data', fn ($users) => collect($users)
+                ->contains('id', $coordinator->id)));
+});
+
+test('a coordinator can change only a user role', function () {
     $coordinator = User::factory()->coordinator()->create();
     $section = Section::create(['name' => 'Informatique']);
     $student = User::factory()->create([
         'role' => 'student',
         'section_id' => $section->id,
+        'first_name' => 'Jean',
+        'last_name' => 'Dupont',
+        'email' => 'jean@example.test',
+        'address' => 'Adresse initiale',
+        'phone' => '0470000000',
+        'email_verified_at' => now(),
     ]);
 
     $response = $this->actingAs($coordinator)
         ->put(route('coordinator.users.update', $student), [
-            'first_name' => 'Jean',
-            'last_name' => 'Dupont',
-            'email' => $student->email,
+            'first_name' => 'Prénom falsifié',
+            'last_name' => 'Nom falsifié',
+            'email' => 'modifie@example.test',
             'role' => 'teacher',
             'section_id' => null,
-            'address' => 'Bruxelles',
-            'phone' => '0470000000',
+            'address' => 'Adresse falsifiée',
+            'phone' => '0499999999',
         ]);
 
     $response->assertRedirect(route('coordinator.users.index'));
@@ -28,9 +46,11 @@ test('a coordinator can update a student profile and assign an allowed role', fu
         'id' => $student->id,
         'first_name' => 'Jean',
         'last_name' => 'Dupont',
+        'email' => 'jean@example.test',
         'role' => 'teacher',
         'section_id' => null,
-        'address' => 'Bruxelles',
+        'address' => 'Adresse initiale',
+        'phone' => '0470000000',
     ]);
 });
 

@@ -34,7 +34,6 @@ type PaginatedUsers = {
 
 const props = defineProps<{
     users: PaginatedUsers;
-    sections: Section[];
     filters: {
         search: string;
         role: string;
@@ -70,25 +69,13 @@ function resetFilters() {
 const editingUser = ref<User | null>(null);
 
 const form = useForm({
-    first_name: '',
-    last_name: '',
-    email: '',
     role: 'student',
-    section_id: null as number | null,
-    address: '',
-    phone: '',
 });
 
 function openEdit(user: User) {
     editingUser.value = user;
 
-    form.first_name = user.first_name;
-    form.last_name = user.last_name;
-    form.email = user.email;
     form.role = user.role;
-    form.section_id = user.section?.id ?? null;
-    form.address = user.address ?? '';
-    form.phone = user.phone ?? '';
 
     form.clearErrors();
 }
@@ -146,8 +133,7 @@ function isProtectedRole(role: string) {
             </h1>
 
             <p class="mt-1 text-sm text-muted-foreground">
-                Consultez les utilisateurs et gérez leurs informations et leurs
-                rôles.
+                Consultez les utilisateurs et gérez leurs rôles.
             </p>
         </div>
 
@@ -243,13 +229,13 @@ function isProtectedRole(role: string) {
                                 <span
                                     class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium"
                                     :class="{
-                                        'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300':
-                                            user.role === 'student',
-                                        'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300':
-                                            user.role === 'teacher',
                                         'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300':
+                                            user.role === 'student',
+                                        'bg-blue-200 text-blue-900 dark:bg-blue-950 dark:text-blue-200':
+                                            user.role === 'teacher',
+                                        'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300':
                                             user.role === 'coordinator',
-                                        'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300':
+                                        'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300':
                                             user.role === 'admin',
                                     }"
                                 >
@@ -329,113 +315,11 @@ function isProtectedRole(role: string) {
                 <h2 class="text-xl font-bold">Modifier un utilisateur</h2>
 
                 <p class="mt-1 text-sm text-muted-foreground">
-                    Modifiez les informations et le rôle de cet utilisateur.
+                    Seul le rôle de cet utilisateur peut être modifié.
                 </p>
             </div>
 
             <form @submit.prevent="updateUser" class="space-y-4">
-                <!-- Prénom et nom -->
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label class="mb-1 block text-sm font-medium">
-                            Prénom
-                        </label>
-
-                        <input
-                            v-model="form.first_name"
-                            type="text"
-                            class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                        />
-
-                        <p
-                            v-if="form.errors.first_name"
-                            class="mt-1 text-xs text-destructive"
-                        >
-                            {{ form.errors.first_name }}
-                        </p>
-                    </div>
-
-                    <div>
-                        <label class="mb-1 block text-sm font-medium">
-                            Nom
-                        </label>
-
-                        <input
-                            v-model="form.last_name"
-                            type="text"
-                            class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                        />
-
-                        <p
-                            v-if="form.errors.last_name"
-                            class="mt-1 text-xs text-destructive"
-                        >
-                            {{ form.errors.last_name }}
-                        </p>
-                    </div>
-                </div>
-
-                <!-- E-mail -->
-                <div>
-                    <label class="mb-1 block text-sm font-medium">
-                        Adresse e-mail
-                    </label>
-
-                    <input
-                        v-model="form.email"
-                        type="email"
-                        class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                    />
-
-                    <p
-                        v-if="form.errors.email"
-                        class="mt-1 text-xs text-destructive"
-                    >
-                        {{ form.errors.email }}
-                    </p>
-                </div>
-
-                <!-- Téléphone -->
-                <div>
-                    <label class="mb-1 block text-sm font-medium">
-                        Téléphone
-                    </label>
-
-                    <input
-                        v-model="form.phone"
-                        type="text"
-                        class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                    />
-
-                    <p
-                        v-if="form.errors.phone"
-                        class="mt-1 text-xs text-destructive"
-                    >
-                        {{ form.errors.phone }}
-                    </p>
-                </div>
-
-                <!-- Adresse -->
-                <div>
-                    <label class="mb-1 block text-sm font-medium">
-                        Adresse postale
-                    </label>
-
-                    <input
-                        v-model="form.address"
-                        type="text"
-                        class="w-full rounded-md border bg-background px-3 py-2 text-sm"
-                    />
-
-                    <p
-                        v-if="form.errors.address"
-                        class="mt-1 text-xs text-destructive"
-                    >
-                        {{ form.errors.address }}
-                    </p>
-                </div>
-
-                <!-- Rôle -->
                 <div>
                     <label class="mb-1 block text-sm font-medium"> Rôle </label>
 

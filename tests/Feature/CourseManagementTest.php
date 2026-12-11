@@ -68,7 +68,7 @@ test('a coordinator cannot update a course with invalid data', function () {
     ]);
 });
 
-test('non-coordinators cannot update a course', function (string $role) {
+test('students and teachers cannot update a course', function (string $role) {
     $user = User::factory()->create(['role' => $role]);
     $course = Course::create([
         'name' => 'Bases de données',
@@ -91,7 +91,43 @@ test('non-coordinators cannot update a course', function (string $role) {
         'name' => 'Bases de données',
         'session_count' => 24,
     ]);
-})->with(['student', 'teacher', 'admin']);
+})->with(['student', 'teacher']);
+
+test('an admin can access and update a course', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $course = Course::create([
+        'name' => 'Bases de données',
+        'session_count' => 24,
+    ]);
+    $teacher = User::factory()->teacher()->create();
+    $section = Section::create(['name' => 'Informatique']);
+
+    $this->actingAs($admin)
+        ->get(route('courses.index'))
+        ->assertOk();
+
+    $this->actingAs($admin)
+        ->get(route('courses.edit', $course))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Courses/Edit')
+            ->where('course.id', $course->id));
+
+    $this->actingAs($admin)
+        ->put(route('courses.update', $course), [
+            'name' => 'Bases de données avancées',
+            'session_count' => 30,
+            'teacher_ids' => [$teacher->id],
+            'section_ids' => [$section->id],
+        ])
+        ->assertRedirect(route('courses.index'));
+
+    $this->assertDatabaseHas('courses', [
+        'id' => $course->id,
+        'name' => 'Bases de données avancées',
+        'session_count' => 30,
+    ]);
+});
 
 test('unauthenticated users cannot access course management', function () {
     $this->get(route('courses.index'))->assertRedirect(route('login'));

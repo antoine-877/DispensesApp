@@ -106,7 +106,6 @@ class DocumentController extends Controller
 
         if ($user->isStudent()) {
             abort_unless($dispenseRequest->student_id === $user->id, 403);
-
         } elseif ($user->isTeacher()) {
             abort_unless(
                 $dispenseRequest->opinions()
@@ -124,13 +123,11 @@ class DocumentController extends Controller
                 ], true),
                 403
             );
-
-        } elseif ($user->isCoordinator()) {
+        } elseif ($user->isCoordinator() || $user->isAdmin()) {
             abort_unless(
                 $dispenseRequest->status !== DispenseRequest::STATUS_DRAFT,
                 403
             );
-
         } else {
             abort(403);
         }

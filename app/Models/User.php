@@ -131,4 +131,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->role === 'admin';
     }
+
+    public function canManageAcademicCatalog(): bool
+    {
+        return $this->isCoordinator() || $this->isAdmin();
+    }
 }

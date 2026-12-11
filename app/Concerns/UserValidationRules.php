@@ -2,7 +2,6 @@
 
 namespace App\Concerns;
 
-use App\Models\User;
 use Illuminate\Validation\Rule;
 
 trait UserValidationRules
@@ -53,22 +52,12 @@ trait UserValidationRules
     /**
      * Validation de la modification d'un utilisateur par la coordinatrice.
      */
-    protected function userUpdateRules(User $user): array
+    protected function userUpdateRoleRules(): array
     {
         return [
-            ...$this->profileRules($user->id),
-            ...$this->extraProfileRules(),
-
             'role' => [
                 'required',
                 Rule::in(['student', 'teacher', 'coordinator']),
-            ],
-
-            'section_id' => [
-                'nullable',
-                'required_if:role,student',
-                'integer',
-                'exists:sections,id',
             ],
         ];
     }

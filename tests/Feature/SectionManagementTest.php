@@ -54,7 +54,7 @@ test('a coordinator cannot update a section with invalid data', function () {
     ]);
 });
 
-test('non-coordinators cannot create or modify a section', function (string $role) {
+test('students and teachers cannot create or modify a section', function (string $role) {
     $user = User::factory()->create(['role' => $role]);
     $section = Section::create(['name' => 'Comptabilité', 'level' => 'BES']);
 
@@ -74,7 +74,47 @@ test('non-coordinators cannot create or modify a section', function (string $rol
 
     $this->assertDatabaseMissing('sections', ['name' => 'Marketing']);
     $this->assertDatabaseHas('sections', ['id' => $section->id, 'name' => 'Comptabilité']);
-})->with(['student', 'teacher', 'admin']);
+})->with(['student', 'teacher']);
+
+test('an admin can access and create and update sections', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $section = Section::create(['name' => 'Comptabilité', 'level' => 'BES']);
+
+    $this->actingAs($admin)
+        ->get(route('sections.index'))
+        ->assertOk();
+
+    $this->actingAs($admin)
+        ->get(route('sections.edit', $section))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Sections/Edit')
+            ->where('section.id', $section->id));
+
+    $this->actingAs($admin)
+        ->post(route('sections.store'), [
+            'name' => 'Marketing',
+            'level' => 'Bachelier',
+        ])
+        ->assertRedirect(route('sections.index'));
+
+    $this->actingAs($admin)
+        ->put(route('sections.update', $section), [
+            'name' => 'Comptabilité supérieure',
+            'level' => 'Bachelier',
+        ])
+        ->assertRedirect(route('sections.index'));
+
+    $this->assertDatabaseHas('sections', [
+        'id' => $section->id,
+        'name' => 'Comptabilité supérieure',
+        'level' => 'Bachelier',
+    ]);
+    $this->assertDatabaseHas('sections', [
+        'name' => 'Marketing',
+        'level' => 'Bachelier',
+    ]);
+});
 
 test('unauthenticated users cannot manage sections', function () {
     $section = Section::create(['name' => 'Comptabilité', 'level' => 'BES']);

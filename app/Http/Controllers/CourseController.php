@@ -21,7 +21,7 @@ class CourseController extends Controller
      */
     public function index(): Response
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        abort_unless(auth()->user()?->canManageAcademicCatalog(), 403);
 
         $courses = Course::with([
             'teachers:id,first_name,last_name',
@@ -38,7 +38,7 @@ class CourseController extends Controller
      */
     public function create(): Response
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        abort_unless(auth()->user()?->canManageAcademicCatalog(), 403);
 
         $teachers = User::where('role', 'teacher')
             ->orderBy('last_name')
@@ -58,7 +58,7 @@ class CourseController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        abort_unless(auth()->user()?->canManageAcademicCatalog(), 403);
 
         $validated = $request->validate(
             $this->courseRules(),
@@ -84,7 +84,7 @@ class CourseController extends Controller
      */
     public function show(Course $course): Response
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        abort_unless(auth()->user()?->canManageAcademicCatalog(), 403);
 
         $course->load([
             'teachers:id,first_name,last_name',
@@ -101,7 +101,7 @@ class CourseController extends Controller
      */
     public function edit(Course $course): Response
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        abort_unless(auth()->user()?->canManageAcademicCatalog(), 403);
 
         $course->load([
             'teachers:id,first_name,last_name',
@@ -113,7 +113,7 @@ class CourseController extends Controller
             ->get(['id', 'first_name', 'last_name']);
 
         $sections = Section::orderBy('name')
-            ->get(['id', 'name']);
+            ->get(['id', 'name', 'level']);
 
         return Inertia::render('Courses/Edit', [
             'course' => $course,
@@ -127,7 +127,7 @@ class CourseController extends Controller
      */
     public function update(Request $request, Course $course): RedirectResponse
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        abort_unless(auth()->user()?->canManageAcademicCatalog(), 403);
 
         $validated = $request->validate(
             $this->courseRules(),

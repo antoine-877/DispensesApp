@@ -18,7 +18,7 @@ class SectionController extends Controller
      */
     public function index(): Response
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        abort_unless(auth()->user()?->canManageAcademicCatalog(), 403);
 
         $sections = Section::orderBy('name')->get();
 
@@ -32,7 +32,7 @@ class SectionController extends Controller
      */
     public function create(): Response
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        abort_unless(auth()->user()?->canManageAcademicCatalog(), 403);
 
         return Inertia::render('Sections/Create');
     }
@@ -42,7 +42,7 @@ class SectionController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        abort_unless(auth()->user()?->canManageAcademicCatalog(), 403);
 
         $validated = $request->validate(
             $this->sectionStoreRules(),
@@ -59,7 +59,7 @@ class SectionController extends Controller
      */
     public function show(Section $section): Response
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        abort_unless(auth()->user()?->canManageAcademicCatalog(), 403);
 
         $section->load([
             'courses:id,name,session_count',
@@ -76,7 +76,7 @@ class SectionController extends Controller
      */
     public function edit(Section $section): Response
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        abort_unless(auth()->user()?->canManageAcademicCatalog(), 403);
 
         return Inertia::render('Sections/Edit', [
             'section' => $section,
@@ -88,7 +88,7 @@ class SectionController extends Controller
      */
     public function update(Request $request, Section $section): RedirectResponse
     {
-        abort_unless(auth()->user()?->isCoordinator(), 403);
+        abort_unless(auth()->user()?->canManageAcademicCatalog(), 403);
 
         $validated = $request->validate(
             $this->sectionUpdateRules($section),
