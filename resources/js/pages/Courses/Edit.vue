@@ -82,7 +82,9 @@ function submit() {
             @submit.prevent="submit"
         >
             <div class="space-y-2">
-                <label for="name" class="text-sm font-medium">Nom du cours</label>
+                <label for="name" class="text-sm font-medium"
+                    >Nom du cours</label
+                >
                 <input
                     id="name"
                     v-model="form.name"
@@ -96,7 +98,9 @@ function submit() {
             </div>
 
             <div class="space-y-2">
-                <label for="session_count" class="text-sm font-medium">Nombre de séances</label>
+                <label for="session_count" class="text-sm font-medium"
+                    >Nombre de séances</label
+                >
                 <input
                     id="session_count"
                     v-model.number="form.session_count"
@@ -105,7 +109,10 @@ function submit() {
                     required
                     class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 />
-                <p v-if="form.errors.session_count" class="text-sm text-destructive">
+                <p
+                    v-if="form.errors.session_count"
+                    class="text-sm text-destructive"
+                >
                     {{ form.errors.session_count }}
                 </p>
             </div>
@@ -119,10 +126,16 @@ function submit() {
                     placeholder="Rechercher un professeur…"
                     class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 />
-                <p v-if="teachers.length === 0" class="text-sm text-muted-foreground">
+                <p
+                    v-if="teachers.length === 0"
+                    class="text-sm text-muted-foreground"
+                >
                     Aucun professeur disponible.
                 </p>
-                <p v-else-if="filteredTeachers.length === 0" class="text-sm text-muted-foreground">
+                <p
+                    v-else-if="filteredTeachers.length === 0"
+                    class="text-sm text-muted-foreground"
+                >
                     Aucun professeur ne correspond à la recherche.
                 </p>
                 <label
@@ -138,7 +151,10 @@ function submit() {
                     />
                     {{ teacher.first_name }} {{ teacher.last_name }}
                 </label>
-                <p v-if="form.errors.teacher_ids" class="text-sm text-destructive">
+                <p
+                    v-if="form.errors.teacher_ids"
+                    class="text-sm text-destructive"
+                >
                     {{ form.errors.teacher_ids }}
                 </p>
             </fieldset>
@@ -152,10 +168,16 @@ function submit() {
                     placeholder="Rechercher une section…"
                     class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 />
-                <p v-if="sections.length === 0" class="text-sm text-muted-foreground">
+                <p
+                    v-if="sections.length === 0"
+                    class="text-sm text-muted-foreground"
+                >
                     Aucune section disponible.
                 </p>
-                <p v-else-if="filteredSections.length === 0" class="text-sm text-muted-foreground">
+                <p
+                    v-else-if="filteredSections.length === 0"
+                    class="text-sm text-muted-foreground"
+                >
                     Aucune section ne correspond à la recherche.
                 </p>
                 <label
@@ -170,14 +192,21 @@ function submit() {
                         class="size-4 rounded border-input accent-primary"
                     />
                     {{ section.name }}
-                    <span v-if="section.level" class="text-muted-foreground">({{ section.level }})</span>
+                    <span v-if="section.level" class="text-muted-foreground"
+                        >({{ section.level }})</span
+                    >
                 </label>
-                <p v-if="form.errors.section_ids" class="text-sm text-destructive">
+                <p
+                    v-if="form.errors.section_ids"
+                    class="text-sm text-destructive"
+                >
                     {{ form.errors.section_ids }}
                 </p>
             </fieldset>
 
-            <footer class="flex flex-wrap justify-end gap-3 border-t border-border pt-5">
+            <footer
+                class="flex flex-wrap justify-end gap-3 border-t border-border pt-5"
+            >
                 <Link
                     href="/courses"
                     class="inline-flex min-h-10 items-center rounded-md border border-input px-4 text-sm font-medium hover:bg-muted"

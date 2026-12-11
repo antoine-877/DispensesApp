@@ -87,7 +87,7 @@ test('an admin can access and create and update sections', function () {
     $this->actingAs($admin)
         ->get(route('sections.edit', $section))
         ->assertOk()
-        ->assertInertia(fn($page) => $page
+        ->assertInertia(fn ($page) => $page
             ->component('Sections/Edit')
             ->where('section.id', $section->id));
 

@@ -40,7 +40,9 @@ function submit() {
             @submit.prevent="submit"
         >
             <div class="space-y-2">
-                <label for="name" class="text-sm font-medium">Nom de la section</label>
+                <label for="name" class="text-sm font-medium"
+                    >Nom de la section</label
+                >
                 <input
                     id="name"
                     v-model="form.name"
@@ -54,7 +56,9 @@ function submit() {
             </div>
 
             <div class="space-y-2">
-                <label for="level" class="text-sm font-medium">Niveau ou type de formation</label>
+                <label for="level" class="text-sm font-medium"
+                    >Niveau ou type de formation</label
+                >
                 <input
                     id="level"
                     v-model="form.level"
@@ -68,7 +72,9 @@ function submit() {
                 </p>
             </div>
 
-            <footer class="flex flex-wrap justify-end gap-3 border-t border-border pt-5">
+            <footer
+                class="flex flex-wrap justify-end gap-3 border-t border-border pt-5"
+            >
                 <Link
                     href="/sections"
                     class="inline-flex min-h-10 items-center rounded-md border border-input px-4 text-sm font-medium hover:bg-muted"

@@ -41,7 +41,9 @@ defineProps<{
                         <th class="px-4 py-3 font-medium">
                             Niveau / formation
                         </th>
-                        <th class="px-4 py-3 text-right font-medium">Actions</th>
+                        <th class="px-4 py-3 text-right font-medium">
+                            Actions
+                        </th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">

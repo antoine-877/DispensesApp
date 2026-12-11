@@ -15,7 +15,7 @@ test('a coordinator can read the course index and its persisted course data', fu
     $this->actingAs($coordinator)
         ->get(route('courses.index'))
         ->assertOk()
-        ->assertInertia(fn($page) => $page
+        ->assertInertia(fn ($page) => $page
             ->component('Courses/Index')
             ->where('courses.0.id', $course->id)
             ->where('courses.0.name', 'Bases de données')
@@ -109,7 +109,7 @@ test('an admin can access and update a course', function () {
     $this->actingAs($admin)
         ->get(route('courses.edit', $course))
         ->assertOk()
-        ->assertInertia(fn($page) => $page
+        ->assertInertia(fn ($page) => $page
             ->component('Courses/Edit')
             ->where('course.id', $course->id));
 

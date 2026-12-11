@@ -9,9 +9,9 @@ test('the coordinator user list includes the signed-in coordinator', function ()
     $this->actingAs($coordinator)
         ->get(route('coordinator.users.index'))
         ->assertOk()
-        ->assertInertia(fn($page) => $page
+        ->assertInertia(fn ($page) => $page
             ->component('Coordinator/UserList/Index')
-            ->where('users.data', fn($users) => collect($users)
+            ->where('users.data', fn ($users) => collect($users)
                 ->contains('id', $coordinator->id)));
 });
 
