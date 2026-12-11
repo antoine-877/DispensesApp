@@ -88,23 +88,6 @@ copy .env.example .env
 php artisan key:generate
 ```
 
-### 4.3. Configuration de la messagerie
-
-Pour la production, définir dans `.env` (jamais dans Git) les variables suivantes :
-
-```dotenv
-MAIL_MAILER=smtp
-MAIL_SCHEME=smtp
-MAIL_HOST=<serveur-smtp>
-MAIL_PORT=587
-MAIL_USERNAME=<utilisateur-secret>
-MAIL_PASSWORD=<mot-de-passe-secret>
-MAIL_FROM_ADDRESS="no-reply@domaine.example"
-MAIL_FROM_NAME="Dispenses IFOSUP"
-```
-
-Le fichier `.env` est exclu du dépôt par `.gitignore`. Après modification, exécuter `php artisan config:clear` puis `php artisan optimize`.
-
 ---
 
 ## 5. Base de données & Migrations

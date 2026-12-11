@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\DispenseRequestDecisionMail;
+use App\Concerns\DispenseRequestValidationRules;
 use App\Models\Course;
 use App\Models\DispenseRequest;
 use App\Models\DispenseRequestOpinion;
@@ -11,7 +11,6 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
@@ -145,91 +144,11 @@ class DispenseRequestController extends Controller
             'other',
         ];
 
-        $validator = Validator::make($request->all(), [
-            'section_id' => [
-                'required',
-                'integer',
-                'exists:sections,id',
-            ],
-
-            'course_id' => [
-                'required',
-                'integer',
-                'exists:courses,id',
-            ],
-
-            'basis' => [
-                'required',
-                Rule::in([
-                    'formation',
-                    'experience',
-                    'autre',
-                ]),
-            ],
-
-            'document_types' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-
-            'document_types.*' => [
-                'required',
-                'string',
-                'distinct',
-                Rule::in($allowedDocumentTypes),
-            ],
-
-            'other_document_type' => [
-                Rule::requiredIf(
-                    fn() => in_array(
-                        'other',
-                        $request->input('document_types', [])
-                    )
-                ),
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'documents_by_type' => [
-                'required',
-                'array',
-            ],
-
-            'documents_by_type.*' => [
-                'required',
-                'array',
-                'min:1',
-            ],
-
-            'documents_by_type.*.*' => [
-                'required',
-                'file',
-                'mimes:pdf,jpg,jpeg,png',
-                'max:10240',
-            ],
-        ], [
-            'section_id.required' => 'Veuillez sélectionner une section.',
-            'section_id.exists' => 'La section sélectionnée est invalide.',
-
-            'course_id.required' => 'Veuillez sélectionner un cours.',
-            'course_id.exists' => 'Le cours sélectionné est invalide.',
-
-            'basis.required' => 'Veuillez sélectionner une base pour votre demande.',
-            'basis.in' => 'La base sélectionnée est invalide.',
-
-            'document_types.required' => 'Veuillez sélectionner au moins un type de document.',
-            'document_types.min' => 'Veuillez sélectionner au moins un type de document.',
-            'document_types.*.in' => 'Un type de document sélectionné est invalide.',
-
-            'other_document_type.required' => 'Veuillez préciser le type de document.',
-            'other_document_type.max' => 'Le nom du document ne peut pas dépasser 255 caractères.',
-
-            'documents_by_type.*.*.file' => 'Le fichier envoyé est invalide.',
-            'documents_by_type.*.*.mimes' => 'Les fichiers doivent être au format PDF, JPG ou PNG.',
-            'documents_by_type.*.*.max' => 'Chaque fichier ne peut pas dépasser 10 Mo.',
-        ]);
+        $validator = Validator::make(
+            $request->all(),
+            $this->dispenseRequestStoreRules($request),
+            $this->dispenseRequestValidationMessages()
+        );
 
         // Vérifications supplémentaires.
         $validator->after(function ($validator) use (
@@ -295,14 +214,14 @@ class DispenseRequestController extends Controller
                 foreach ($validated['documents_by_type'][$type] as $file) {
                     // Enregistrer le fichier sur le disque local.
                     $path = $file->store(
-                        'dispense-requests/' . $dispenseRequest->id,
+                        'dispense-requests/'.$dispenseRequest->id,
                         'local'
                     );
 
                     abort_if($path === false, 500);
 
                     $storedType = $type === 'other'
-                        ? 'other: ' . $validated['other_document_type']
+                        ? 'other: '.$validated['other_document_type']
                         : $type;
 
                     $dispenseRequest->documents()->create([
@@ -575,13 +494,13 @@ class DispenseRequestController extends Controller
                     $otherType = trim($validated['other_document_type'] ?? '');
 
                     $documentType = $otherType !== ''
-                        ? 'other: ' . $otherType
+                        ? 'other: '.$otherType
                         : 'other';
                 }
 
                 // Stocker le fichier sur le disque local.
                 $path = $file->store(
-                    'dispense-requests/' . $dispenseRequest->id,
+                    'dispense-requests/'.$dispenseRequest->id,
                     'local'
                 );
 
@@ -752,50 +671,6 @@ class DispenseRequestController extends Controller
             ]);
 
         abort_unless($updated === 1, 403);
-
-        $dispenseRequest->refresh()->load('course');
-
-        $student = $dispenseRequest->student()
-            ->where('role', 'student')
-            ->first();
-
-        $authorizedTeachers = $dispenseRequest->opinions()
-            ->whereNotNull('opinion_given_at')
-            ->with('teacher')
-            ->get()
-            ->pluck('teacher')
-            ->filter(function ($teacher) use ($dispenseRequest) {
-                return $teacher instanceof User
-                    && $teacher->isTeacher()
-                    && $teacher->taughtCourses()
-                    ->whereKey($dispenseRequest->course_id)
-                    ->exists();
-            });
-
-        $recipients = collect([$student])
-            ->merge($authorizedTeachers)
-            ->filter()
-            ->filter(function (User $recipient) {
-                $email = trim((string) $recipient->email);
-
-                return $email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL);
-            })
-            ->unique(function (User $recipient) {
-                return mb_strtolower(trim($recipient->email));
-            });
-
-        foreach ($recipients as $recipient) {
-            try {
-                Mail::to($recipient->email)->send(
-                    new DispenseRequestDecisionMail($dispenseRequest)
-                );
-            } catch (\Throwable $exception) {
-                \Illuminate\Support\Facades\Log::warning(
-                    'Impossible d’envoyer le courriel de décision de dispense.',
-                    ['exception' => get_class($exception)]
-                );
-            }
-        }
 
         return redirect()->route(
             'coordinator.dispense-requests.show',
