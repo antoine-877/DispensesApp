@@ -70,7 +70,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected function name(): Attribute
     {
         return Attribute::get(
-            fn () => trim("{$this->first_name} {$this->last_name}")
+            fn() => trim("{$this->first_name} {$this->last_name}")
         );
     }
 
@@ -130,5 +130,10 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function canManageAcademicCatalog(): bool
+    {
+        return $this->isCoordinator() || $this->isAdmin();
     }
 }

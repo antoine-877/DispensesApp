@@ -41,6 +41,7 @@ defineProps<{
                         <th class="px-4 py-3 font-medium">
                             Niveau / formation
                         </th>
+                        <th class="px-4 py-3 text-right font-medium">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
@@ -51,10 +52,18 @@ defineProps<{
                         <td class="px-4 py-3">
                             {{ section.level || 'Non renseigné' }}
                         </td>
+                        <td class="px-4 py-3 text-right">
+                            <Link
+                                :href="`/sections/${section.id}/edit`"
+                                class="font-medium text-primary hover:underline"
+                            >
+                                Modifier
+                            </Link>
+                        </td>
                     </tr>
                     <tr v-if="sections.length === 0">
                         <td
-                            colspan="2"
+                            colspan="3"
                             class="px-4 py-10 text-center text-muted-foreground"
                         >
                             Aucune section n’est encore enregistrée.

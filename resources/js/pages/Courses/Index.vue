@@ -54,6 +54,7 @@ defineProps<{
                         <th class="px-4 py-3 font-medium">Séances</th>
                         <th class="px-4 py-3 font-medium">Professeurs</th>
                         <th class="px-4 py-3 font-medium">Sections</th>
+                        <th class="px-4 py-3 text-right font-medium">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
@@ -70,6 +71,14 @@ defineProps<{
                                     .join(', ') || 'Aucun'
                             }}
                         </td>
+                        <td class="px-4 py-3 text-right">
+                            <Link
+                                :href="`/courses/${course.id}/edit`"
+                                class="font-medium text-primary hover:underline"
+                            >
+                                Modifier
+                            </Link>
+                        </td>
                         <td class="px-4 py-3">
                             {{
                                 course.sections
@@ -80,7 +89,7 @@ defineProps<{
                     </tr>
                     <tr v-if="courses.length === 0">
                         <td
-                            colspan="4"
+                            colspan="5"
                             class="px-4 py-10 text-center text-muted-foreground"
                         >
                             Aucun cours n’est encore enregistré.

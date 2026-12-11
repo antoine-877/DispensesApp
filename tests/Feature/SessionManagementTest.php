@@ -52,7 +52,7 @@ test('a coordinator cannot set an invalid number of sessions', function (mixed $
     ]);
 })->with([0, -1, 'not-a-number']);
 
-test('non-coordinators cannot change the number of sessions', function (string $role) {
+test('students and teachers cannot change the number of sessions', function (string $role) {
     $user = User::factory()->create(['role' => $role]);
     $course = Course::create([
         'name' => 'Bases de données',
@@ -67,4 +67,4 @@ test('non-coordinators cannot change the number of sessions', function (string $
         'id' => $course->id,
         'session_count' => 24,
     ]);
-})->with(['student', 'teacher', 'admin']);
+})->with(['student', 'teacher']);

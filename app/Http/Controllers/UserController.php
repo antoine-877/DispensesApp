@@ -7,7 +7,6 @@ use App\Models\Section;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,7 +29,6 @@ class UserController extends Controller
 
         $query = User::query()
             ->with('section:id,name')
-            ->where('id', '!=', auth()->id())
             ->orderBy('last_name')
             ->orderBy('first_name');
 
@@ -168,22 +166,15 @@ class UserController extends Controller
         abort_unless($user->isStudent() || $user->isTeacher(), 404);
 
         $validated = $request->validate(
-            $this->userUpdateRules($user),
+            $this->userUpdateRoleRules(),
             $this->userValidationMessages()
         );
-
-        $user->fill(Arr::except($validated, ['section_id', 'role']));
 
         $user->role = $validated['role'];
 
         // Une section est uniquement associée à un étudiant.
-        $user->section_id = $validated['role'] === 'student'
-            ? $validated['section_id']
-            : null;
-
-        // Si l'adresse e-mail change, elle doit être vérifiée à nouveau.
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
+        if ($validated['role'] !== 'student') {
+            $user->section_id = null;
         }
 
         $user->save();

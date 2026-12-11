@@ -83,7 +83,7 @@ const mainNavItems = computed<NavItem[]>(() => {
         });
     }
 
-    if (auth.value.user?.role === 'coordinator') {
+    if (['admin', 'coordinator'].includes(auth.value.user?.role ?? '')) {
         items.push(
             { title: 'Cours', href: '/courses', icon: BookOpen },
             { title: 'Sections', href: '/sections', icon: Waypoints },
